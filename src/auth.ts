@@ -9,9 +9,7 @@ import { drizzle } from "drizzle-orm/d1";
 
 import * as schema from "./db/schema";
 import type { Bindings } from "./env";
-
-// Same as the old app (src/lib/auth/auth.config.ts on main): names that collide with routes.
-const FORBIDDEN_NAMES = ["welcome"];
+import { isReservedName } from "./reserved-names";
 
 // 40-char hex, same as the old `randomBytes(20).toString("hex")`.
 export const generatePersonalAccessToken = (): string => {
@@ -29,10 +27,12 @@ const shortId = (): string => {
 };
 
 // Old behavior: email local part; if taken or forbidden, append `-{6 chars}`.
+// The old forbidden list was ["welcome"]; here it is the whole reserved list (src/reserved-names.ts,
+// case-insensitive), so a first sign-in as e.g. api@... does not get /api as its page.
 // (Like the old app, no character validation here: names with "." etc. can be created. Decision 12.)
 export const generateUniqueName = async (db: ReturnType<typeof createDb>, email: string): Promise<string> => {
   const base = email.split("@")[0] ?? "";
-  if (base !== "" && !FORBIDDEN_NAMES.includes(base)) {
+  if (base !== "" && !isReservedName(base)) {
     const same = await db.select({ id: schema.user.id }).from(schema.user).where(eq(schema.user.name, base)).limit(1);
     if (same.length === 0) return base;
   }
