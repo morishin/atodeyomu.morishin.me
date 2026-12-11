@@ -1,5 +1,5 @@
 import { useActionState, useContext, useEffect, useState } from "react";
-import { CheckIcon, PlusIcon, UndoIcon, XIcon } from "lucide-react";
+import { CheckIcon, LinkIcon, PlusIcon, UndoIcon, XIcon } from "lucide-react";
 import { CreateToasterReturn } from "@ark-ui/react";
 import { useSession } from "next-auth/react";
 
@@ -45,11 +45,10 @@ const Thumbnail = ({ image, url }: { image: string | null; url: string }) => {
         alignItems="center"
         justifyContent="center"
         bg="gray.3"
-        fontSize="2xl"
-        lineHeight="1"
+        color="gray.9"
         aria-hidden="true"
       >
-        🔗
+        <LinkIcon size={24} />
       </Box>
     );
   }
