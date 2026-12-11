@@ -1,7 +1,6 @@
-import { useActionState, useContext, useEffect } from "react";
+import { useActionState, useContext, useEffect, useState } from "react";
 import { CheckIcon, PlusIcon, UndoIcon, XIcon } from "lucide-react";
 import { CreateToasterReturn } from "@ark-ui/react";
-import Image from "next/image";
 import { useSession } from "next-auth/react";
 
 import { Button } from "@/components/park-ui/button";
@@ -13,6 +12,72 @@ import { requestDeletePage } from "@/app/[userName]/DeletePageFormAction";
 import { requestAddToMyUnread } from "@/app/[userName]/AddToMyUnreadFormAction";
 import { LocaleContext } from "@/lib/i18n/LocaleProvider";
 import { i18n } from "@/lib/i18n/strings";
+
+const faviconUrlOf = (url: string) => {
+  try {
+    return `${new URL(url).origin}/favicon.ico`;
+  } catch {
+    return null;
+  }
+};
+
+// Fallback order: page image -> origin favicon -> neutral placeholder.
+const Thumbnail = ({ image, url }: { image: string | null; url: string }) => {
+  const faviconUrl = faviconUrlOf(url);
+  const [stage, setStage] = useState<"image" | "favicon" | "placeholder">(
+    image ? "image" : faviconUrl ? "favicon" : "placeholder"
+  );
+
+  const advance = () => {
+    setStage((current) =>
+      current === "image" && faviconUrl ? "favicon" : "placeholder"
+    );
+  };
+
+  const src = stage === "image" ? image : faviconUrl;
+
+  if (stage === "placeholder" || !src) {
+    return (
+      <Box
+        width="100%"
+        height="100%"
+        display="flex"
+        alignItems="center"
+        justifyContent="center"
+        bg="gray.3"
+        fontSize="2xl"
+        lineHeight="1"
+        aria-hidden="true"
+      >
+        🔗
+      </Box>
+    );
+  }
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      key={stage}
+      alt=""
+      src={src}
+      loading="lazy"
+      ref={(img) => {
+        // The error may have fired before hydration attached onError.
+        if (img && img.complete && img.naturalWidth === 0) {
+          advance();
+        }
+      }}
+      style={{
+        objectFit: stage === "image" ? "cover" : "contain",
+        backgroundColor: "white",
+        width: "100%",
+        height: "100%",
+        padding: stage === "favicon" ? 8 : 0,
+      }}
+      onError={advance}
+    />
+  );
+};
 
 export const PageListItem = ({
   page,
@@ -103,20 +168,7 @@ export const PageListItem = ({
           borderColor="lightgray"
           overflow="hidden"
         >
-          {page.image ? (
-            <Image
-              alt=""
-              src={page.image}
-              width="64"
-              height="64"
-              style={{
-                objectFit: "cover",
-                backgroundColor: "white",
-                width: "100%",
-                height: "100%",
-              }}
-            />
-          ) : null}
+          <Thumbnail image={page.image} url={page.url} />
         </Box>
         <VStack flex="1" alignItems="flex-start" gap="0">
           <Text
