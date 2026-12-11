@@ -91,8 +91,8 @@
 - drizzle-kit 0.31.11 は `migrations/0000_init.sql`（トップレベル）と `migrations/meta/` を出す。サブディレクトリ形式ではないので、wrangler 設定は `migrations_dir: "migrations"` だけでよく、`migrations_pattern` は不要。`wrangler d1 migrations list --local` に `0000_init.sql` が載り、`apply --local` で適用できた（01 付録 30 は解消）。`generate` に D1 の認証情報は不要。
 - SQLite の `ORDER BY x DESC` では NULL が最後に来る（ローカル D1 で確認）。PostgreSQL の `DESC` は既定で NULL が先頭。一覧は `readAt IS NULL` / `IS NOT NULL` で絞り込むので結果は変わらないが、`readAt` で絞らずに並べる箇所を作るときは `NULLS FIRST/LAST` を明示する（01 付録 23）。
 
-## P2 で Better Auth に渡す設定（予定）
+## P2 で Better Auth に渡した設定（実装済み: `src/auth.ts`）
 
-- `user.additionalFields`: `private`（boolean）、`personalAccessToken`（string）、`registerCompleted`（boolean）。いずれも `input: false`。
+- `user.additionalFields`: `private`（boolean）、`personalAccessToken`（string、`returned: false`。セッションの JSON に載せない）、`registerCompleted`（boolean）。いずれも `input: false`、`required: false`（値は `databaseHooks.user.create.before` と `defaultValue` で入れる）。
 - テーブル名・列名は既定のままなので `modelName` / `fields` の指定は不要。
 - Better Auth の CLI でスキーマを生成した場合も、`src/db/schema.ts` と差がないかを確かめる（`name` の UNIQUE と `account` の UNIQUE は手で足したもの）。
