@@ -8,8 +8,8 @@
 // 3. Static Assets in public/ (served before the Worker): the directories styles/ and vendor/, and
 //    the top-level files other than the dialog screenshots. Every file name has a ".", which the
 //    character check already rejects; they are listed so the list documents the collisions.
-//    "privacy_policy" matters even without the dot: Static Assets' default html_handling serves
-//    /privacy_policy from privacy_policy.html.
+//    "privacy_policy" is reserved too: with Static Assets' default html_handling it would be served
+//    from privacy_policy.html (wrangler.jsonc sets html_handling "none", but keep the name free).
 // 4. A few generic names kept free for future routes (settings, admin, ...).
 //
 // Keep this in sync when adding a top-level route or a file in public/.

@@ -9,7 +9,11 @@
   "workers_dev": false,
   "assets": {
     // public/ keeps the same URL paths as the old Next.js app (/manifest.json, /sw.js, ...)
-    "directory": "public"
+    "directory": "public",
+    // Serve files at their exact path only, like Next.js public/: /privacy_policy.html is a 200
+    // (the default "auto-trailing-slash" redirects it to /privacy_policy, and would serve that path
+    // in front of the Worker's /{userName}).
+    "html_handling": "none"
   },
   "d1_databases": [
     {
