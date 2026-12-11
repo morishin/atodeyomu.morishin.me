@@ -16,7 +16,8 @@
     "vendor:htmx": "cp node_modules/htmx.org/dist/htmx.min.js public/vendor/htmx-4.0.2.min.js",
     "test:pageinfo:server": "node test/pageinfo/server.mjs",
     "test:pageinfo": "node test/pageinfo/compare.mjs",
-    "test:pageinfo:golden": "node test/pageinfo/golden-happydom.mjs"
+    "test:pageinfo:golden": "node test/pageinfo/golden-happydom.mjs",
+    "test:token-api": "node test/token-api/run.mjs --target new"
   },
   "dependencies": {
     "better-auth": "1.7.30",

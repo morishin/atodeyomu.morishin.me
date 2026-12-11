@@ -17,6 +17,7 @@ Stack: Hono 5 + `hono/jsx` (SSR) + htmx 4.0.2, plain CSS (no build step), Cloudf
 - `npm run db:tables:local` — list tables in the local D1.
 - `npm run lint` / `npm run typecheck` — `tsc --noEmit`.
 - PageInfo comparison (old happy-dom vs new HTMLRewriter): `npm run test:pageinfo:server` (fixtures on :8790), then `npm run test:pageinfo -- http://localhost:<port>` against a dev server started with `DEV_LOGIN=1` (e.g. `npx wrangler dev --local --port 3001 --var DEV_LOGIN:1`). It calls `/dev/page-info` and compares with `test/pageinfo/golden.json`. Regenerate the golden only with the old app checked out: `OLD_REPO=<old checkout> npm run test:pageinfo:golden`.
+- Token API contract test (T1–T13 + malformed bodies): with the fixture server running (`npm run test:pageinfo:server`) and a dev server on e.g. port 3001 (`npx wrangler dev --local --port 3001`), run `npm run test:token-api -- --app http://localhost:3001`. It seeds the users `tokentest` / `tokentestprivate` in the local D1 (via `wrangler d1 execute --local`), checks the contract, and compares with `test/token-api/golden.json`. Re-record the golden only against the old app running locally: `OLD_PG_URL=<local libpq URL> OLD_PG_SCHEMA=<schema> node test/token-api/run.mjs --target old --app <old app> --record`.
 
 ## Rules
 
