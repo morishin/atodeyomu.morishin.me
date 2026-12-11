@@ -68,10 +68,29 @@ app.get("/", (c) => {
       <h1>ato de yomu</h1>
       <p>Save web pages to read later. (Rebuild in progress.)</p>
       <form method="post" action="/login">
-        <button type="submit">Sign in with Google</button>
+        <button type="submit" class="button button-primary">
+          Sign in with Google
+        </button>
       </form>
     </section>,
     { title: "ato de yomu" },
+  );
+});
+
+// HTML 404 page for everything outside /api (the API keeps Hono's plain-text 404, and the token API
+// builds its own empty 404).
+app.notFound((c) => {
+  if (new URL(c.req.url).pathname.startsWith("/api/")) return c.text("404 Not Found", 404);
+  c.status(404);
+  return c.render(
+    <section class="card">
+      <h1>404 Not Found</h1>
+      <p>This page could not be found.</p>
+      <p>
+        <a href="/">Back to the top page</a>
+      </p>
+    </section>,
+    { title: "404 Not Found | ato de yomu", robots: "noindex, nofollow" },
   );
 });
 

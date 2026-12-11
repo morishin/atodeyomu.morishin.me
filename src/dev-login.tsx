@@ -38,9 +38,11 @@ devLogin.get("/login", (c) =>
     <section class="card">
       <h1>Dev login</h1>
       <p>Local development only (DEV_LOGIN=1).</p>
-      <form method="post" action="/dev/login">
-        <input type="email" name="email" value="dev@example.test" required />
-        <button type="submit">Sign in</button>
+      <form method="post" action="/dev/login" class="form-row">
+        <input type="email" name="email" value="dev@example.test" required aria-label="Email" class="input" />
+        <button type="submit" class="button button-primary">
+          Sign in
+        </button>
       </form>
     </section>,
     { title: "Dev login", robots: "noindex, nofollow" },
