@@ -8,17 +8,20 @@
 // - POST /:userName/pages                    add a page (form field `url`; old Server Action requestAddPage)
 // - POST /:userName/pages/:pageId/read       mark read (read=1) / unread (read=0) (old requestReadPage)
 // - POST /:userName/pages/:pageId/delete     delete (old requestDeletePage)
+// - POST /:userName/pages/:pageId/copy       add someone else's page to the signed-in user's unread
+//                                             (old requestAddToMyUnread)
+// - POST /:userName/pages/read-all           mark all of the user's unread pages read (old requestMarkAllAsRead)
+// Settings dialogs (visibility, profile, API usage) and their routes: src/account.tsx.
 //
 // htmx requests (HX-Request: true) get fragments; plain form posts (no JS) get a 303 back to the list.
 // No client JS is written: htmx attributes, <hx-partial> and CSS only.
 //
 // Texts go through t() (src/i18n.ts) with the request's locale; <head> metadata is userPageMeta.
-// TODO: "Add to your unread" for other users' pages, "Mark all as read", visibility, profile and
-// API usage dialogs.
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { csrf } from "hono/csrf";
 
+import { ApiUsageDialog, ProfileDialog, VisibilityControl } from "./account";
 import { createDb } from "./auth";
 import type { AppEnv } from "./env";
 import { RSS_CONTENT_TYPE, buildRss, feedItems } from "./feeds";
@@ -27,6 +30,7 @@ import { t } from "./i18n";
 import {
   PAGE_SIZE,
   addPage,
+  copyPageToUser,
   countPages,
   decodeCursor,
   deletePage,
@@ -34,11 +38,15 @@ import {
   findUserByName,
   listAllPages,
   listPagesAfter,
+  markAllPagesRead,
   setPageRead,
 } from "./pages/repository";
 import type { PageRow } from "./pages/repository";
 import { INVALID_NAME_CHAR } from "./reserved-names";
+import { findPersonalAccessToken } from "./users";
 import { userPageMeta } from "./views/meta";
+import { Partial, ToastView, isHtmx, toastOnly } from "./views/ui";
+import type { Toast } from "./views/ui";
 
 export const userPage = new Hono<AppEnv>();
 
@@ -47,7 +55,6 @@ userPage.use("/:userName/pages/*", csrf());
 userPage.use("/:userName/pages", csrf());
 
 type Counts = { unread: number; read: number };
-type Toast = { type: "success" | "error"; message: string };
 
 // ---------- views ----------
 
@@ -97,7 +104,20 @@ const Thumbnail = ({ page }: { page: PageRow }) => {
   );
 };
 
-const PageItem = ({ page, userName, isMine, locale }: { page: PageRow; userName: string; isMine: boolean; locale: Locale }) => {
+// canCopy: signed in and not the owner -> "Add to your unread" (old PageListItem: isLoggedin && !isMyPage).
+const PageItem = ({
+  page,
+  userName,
+  isMine,
+  canCopy,
+  locale,
+}: {
+  page: PageRow;
+  userName: string;
+  isMine: boolean;
+  canCopy: boolean;
+  locale: Locale;
+}) => {
   const isRead = page.readAt !== null;
   const host = hostOf(page.url);
   const favicon = faviconOf(page.url);
@@ -141,12 +161,34 @@ const PageItem = ({ page, userName, isMine, locale }: { page: PageRow; userName:
             </button>
           </form>
         </span>
+      ) : canCopy ? (
+        <span class="page-actions">
+          <form method="post" action={`${base}/copy`} hx-post={`${base}/copy`} hx-disable="find button">
+            <button type="submit" class="button button-subtle" title={t("Add to your unread", locale)}>
+              +<span class="label-wide"> {t("Add to your unread", locale)}</span>
+              <span class="label-narrow"> {t("Add", locale)}</span>
+            </button>
+          </form>
+        </span>
       ) : null}
     </li>
   );
 };
 
-const Tabs = ({ userName, isRead, counts, locale }: { userName: string; isRead: boolean; counts: Counts; locale: Locale }) => (
+// "Mark all as read" sits at the end of the tab bar (old: owner, Unread tab, unread list not empty).
+const Tabs = ({
+  userName,
+  isMine,
+  isRead,
+  counts,
+  locale,
+}: {
+  userName: string;
+  isMine: boolean;
+  isRead: boolean;
+  counts: Counts;
+  locale: Locale;
+}) => (
   <nav id="tabs" class="tabs" aria-label="Lists">
     <a href={listHref(userName, false)} class="tab" aria-current={isRead ? undefined : "page"}>
       {t("Unread", locale)} <span class="badge">{counts.unread}</span>
@@ -154,6 +196,21 @@ const Tabs = ({ userName, isRead, counts, locale }: { userName: string; isRead: 
     <a href={listHref(userName, true)} class="tab" aria-current={isRead ? "page" : undefined}>
       {t("Read", locale)} <span class="badge">{counts.read}</span>
     </a>
+    {isMine && !isRead && counts.unread > 0 ? (
+      <form
+        class="tabs-end"
+        method="post"
+        action={`/${userName}/pages/read-all`}
+        hx-post={`/${userName}/pages/read-all`}
+        hx-target="#list-region"
+        hx-swap="outerHTML"
+        hx-confirm={t("Are you sure you want to mark all as read?", locale)}
+      >
+        <button type="submit" class="button button-subtle">
+          ✓✓ {t("Mark all as read", locale)}
+        </button>
+      </form>
+    ) : null}
   </nav>
 );
 
@@ -192,13 +249,6 @@ const ListFooter = ({
   return null;
 };
 
-const ToastView = ({ toast }: { toast: Toast | null }) =>
-  toast ? (
-    <div class={`toast toast-${toast.type}`} role={toast.type === "error" ? "alert" : "status"}>
-      {toast.message}
-    </div>
-  ) : null;
-
 const AddForm = ({ userName, isRead, value, locale }: { userName: string; isRead: boolean; value?: string; locale: Locale }) => (
   <form
     class="add-form"
@@ -221,6 +271,7 @@ const AddForm = ({ userName, isRead, value, locale }: { userName: string; isRead
 type RegionProps = {
   userName: string;
   isMine: boolean;
+  canCopy: boolean;
   isRead: boolean;
   counts: Counts;
   pages: PageRow[];
@@ -229,13 +280,13 @@ type RegionProps = {
 };
 
 // The part re-rendered after adding a page: add form, tabs, list.
-const ListRegion = ({ userName, isMine, isRead, counts, pages, formValue, locale }: RegionProps) => (
+const ListRegion = ({ userName, isMine, canCopy, isRead, counts, pages, formValue, locale }: RegionProps) => (
   <div id="list-region" class="list-region">
     {isMine ? <AddForm userName={userName} isRead={isRead} value={formValue} locale={locale} /> : null}
-    <Tabs userName={userName} isRead={isRead} counts={counts} locale={locale} />
+    <Tabs userName={userName} isMine={isMine} isRead={isRead} counts={counts} locale={locale} />
     <ul id="page-list" class="page-list">
       {pages.map((page) => (
-        <PageItem page={page} userName={userName} isMine={isMine} locale={locale} />
+        <PageItem page={page} userName={userName} isMine={isMine} canCopy={canCopy} locale={locale} />
       ))}
     </ul>
     <div id="list-footer">
@@ -244,16 +295,7 @@ const ListRegion = ({ userName, isMine, isRead, counts, pages, formValue, locale
   </div>
 );
 
-// <hx-partial> is htmx 4's multi-target response element (converted to <template hx type="partial">).
-const Partial = ({ target, swap, children }: { target: string; swap: string; children?: unknown }) =>
-  // hono/jsx accepts unknown lowercase tags as intrinsic elements.
-  <hx-partial hx-target={target} hx-swap={swap}>
-    {children}
-  </hx-partial>;
-
 // ---------- helpers ----------
-
-const isHtmx = (c: Context<AppEnv>) => c.req.header("HX-Request") === "true";
 
 // Resolve /:userName for the list: old order is invalid name -> 404, unknown user -> 404,
 // unregistered session -> /welcome, private and not the owner -> 404.
@@ -280,7 +322,7 @@ const loadSelf = async (c: Context<AppEnv>) => {
 
 const renderRegion = async (
   c: Context<AppEnv>,
-  props: Omit<RegionProps, "counts" | "pages" | "locale"> & { userId: string },
+  props: Omit<RegionProps, "counts" | "pages" | "locale" | "canCopy"> & { userId: string },
   toast: Toast | null,
 ) => {
   const db = createDb(c.env.DB);
@@ -314,62 +356,99 @@ const RssMenu = ({ origin, userName, locale }: { origin: string; userName: strin
   );
 };
 
-const Avatar = ({ image, name }: { image: string | null; name: string }) =>
+// selfAvatar: the signed-in user's own avatar, updated in place after a picture upload (src/account.tsx).
+const Avatar = ({ image, name, selfAvatar }: { image: string | null; name: string; selfAvatar?: boolean }) =>
   image ? (
-    <img class="avatar" src={image} alt="" width="40" height="40" />
+    <img class={selfAvatar ? "avatar self-avatar" : "avatar"} src={image} alt="" width="40" height="40" />
   ) : (
-    <span class="avatar avatar-fallback" aria-hidden="true">
+    <span class={selfAvatar ? "avatar avatar-fallback self-avatar" : "avatar avatar-fallback"} aria-hidden="true">
       {name.slice(0, 1).toUpperCase()}
     </span>
   );
 
-type PageViewProps = RegionProps & { isPrivate: boolean; image: string | null; toast: Toast | null };
+type PageViewProps = Omit<RegionProps, "canCopy"> & { isPrivate: boolean; image: string | null; toast: Toast | null };
 
-// Old Header: avatar + name (link to the list), visibility badge, RSS (public lists only), and a
-// menu: signed in -> Home (on other users' pages) and Logout; signed out -> Home and Login.
-const renderPage = (c: Context<AppEnv>, { userName, isMine, isPrivate, image, isRead, counts, pages, toast, formValue, locale }: PageViewProps) => {
-  const signedIn = c.var.user !== null;
+// Old Header: avatar + name (link to the list), visibility badge (owner: opens "Change visibility"),
+// RSS (public lists only), and a "..." menu: signed in -> Home (on other users' pages, with the
+// user's own avatar), Edit Profile, API Usage, Logout; signed out -> Home, Login.
+// The Edit Profile / API Usage dialogs are for the signed-in user (also on other users' lists, as in
+// the old app); they are rendered only for a signed-in user.
+const renderPage = async (
+  c: Context<AppEnv>,
+  { userName, isMine, isPrivate, image, isRead, counts, pages, toast, formValue, locale }: PageViewProps,
+) => {
+  const me = c.var.user;
+  const origin = new URL(c.req.url).origin;
+  const token = me ? await findPersonalAccessToken(createDb(c.env.DB), me.id) : null;
   return c.render(
     <section class="user-page">
       <header class="user-header">
         <a class="user-identity" href={`/${userName}`}>
-          <Avatar image={image} name={userName} />
+          <Avatar image={image} name={userName} selfAvatar={isMine} />
           <h1>{userName}</h1>
         </a>
-        {isPrivate ? <span class="badge">{t("Private", locale)}</span> : null}
-        {isPrivate ? null : <RssMenu origin={new URL(c.req.url).origin} userName={userName} locale={locale} />}
-        <nav class="user-header-end">
-          {signedIn ? (
-            <>
-              {isMine ? null : (
+        {isMine ? <VisibilityControl userName={userName} isPrivate={isPrivate} locale={locale} /> : null}
+        {isPrivate ? null : <RssMenu origin={origin} userName={userName} locale={locale} />}
+        <details class="popover-menu user-menu">
+          <summary class="button button-ghost" aria-label="Menu" title="Menu">
+            …
+          </summary>
+          <div class="popover card menu-list">
+            {me ? (
+              <>
+                {isMine ? null : (
+                  <a class="button button-ghost" href="/">
+                    <Avatar image={me.image ?? null} name={me.name} selfAvatar />
+                    {t("Home", locale)}
+                  </a>
+                )}
+                <button type="button" class="button button-ghost" popovertarget="profile-dialog">
+                  ⚙ {t("Edit Profile", locale)}
+                </button>
+                <button type="button" class="button button-ghost" popovertarget="api-dialog">
+                  {"</>"} {t("API Usage", locale)}
+                </button>
+                <hr />
+                <form method="post" action="/logout">
+                  <button type="submit" class="button button-ghost">
+                    ⇥ {t("Logout", locale)}
+                  </button>
+                </form>
+              </>
+            ) : (
+              <>
                 <a class="button button-ghost" href="/">
-                  {t("Home", locale)}
+                  ⌂ {t("Home", locale)}
                 </a>
-              )}
-              <form method="post" action="/logout">
-                <button type="submit" class="button button-ghost">
-                  {t("Logout", locale)}
-                </button>
-              </form>
-            </>
-          ) : (
-            <>
-              <a class="button button-ghost" href="/">
-                {t("Home", locale)}
-              </a>
-              <form method="post" action="/login">
-                <button type="submit" class="button button-ghost">
-                  {t("Login", locale)}
-                </button>
-              </form>
-            </>
-          )}
-        </nav>
+                <form method="post" action="/login">
+                  <button type="submit" class="button button-ghost">
+                    ⇤ {t("Login", locale)}
+                  </button>
+                </form>
+              </>
+            )}
+          </div>
+        </details>
       </header>
-      <ListRegion userName={userName} isMine={isMine} isRead={isRead} counts={counts} pages={pages} formValue={formValue} locale={locale} />
+      <ListRegion
+        userName={userName}
+        isMine={isMine}
+        canCopy={me !== null && !isMine}
+        isRead={isRead}
+        counts={counts}
+        pages={pages}
+        formValue={formValue}
+        locale={locale}
+      />
       <div id="toast" class="toast-area">
         <ToastView toast={toast} />
       </div>
+      {me ? (
+        <>
+          <ProfileDialog name={me.name} image={me.image ?? null} host={new URL(c.req.url).host} locale={locale} />
+          <ApiUsageDialog userName={me.name} token={token ?? ""} origin={origin} locale={locale} />
+        </>
+      ) : null}
     </section>,
     { meta: userPageMeta(locale, { userName, isRead, isPrivate, image }) },
   );
@@ -434,7 +513,7 @@ userPage.get("/:userName/pages/more", async (c) => {
   return c.html(
     <>
       {pages.map((page) => (
-        <PageItem page={page} userName={owner.name} isMine={isMine} locale={locale} />
+        <PageItem page={page} userName={owner.name} isMine={isMine} canCopy={c.var.user !== null && !isMine} locale={locale} />
       ))}
       <Partial target="#list-footer" swap="innerHTML">
         <ListFooter userName={owner.name} isRead={isRead} counts={counts} last={pages.at(-1)} lastBatchSize={pages.length} locale={locale} />
@@ -472,12 +551,7 @@ userPage.post("/:userName/pages", async (c) => {
   if (!self) {
     // Not the signed-in owner: nothing to re-render.
     if (!isHtmx(c)) return c.redirect(`/${userName}`, 303);
-    c.header("HX-Reswap", "none");
-    return c.html(
-      <Partial target="#toast" swap="innerHTML">
-        <ToastView toast={toast} />
-      </Partial>,
-    );
+    return toastOnly(c, toast);
   }
 
   if (!isHtmx(c)) {
@@ -500,7 +574,7 @@ userPage.post("/:userName/pages", async (c) => {
   const { counts, pages } = await renderRegion(c, { userId: self.user.id, userName: self.user.name, isMine: true, isRead }, toast);
   return c.html(
     <>
-      <ListRegion userName={self.user.name} isMine isRead={isRead} counts={counts} pages={pages} formValue={formValue} locale={locale} />
+      <ListRegion userName={self.user.name} isMine canCopy={false} isRead={isRead} counts={counts} pages={pages} formValue={formValue} locale={locale} />
       <Partial target="#toast" swap="innerHTML">
         <ToastView toast={toast} />
       </Partial>
@@ -520,7 +594,7 @@ const itemRemovedResponse = async (
   return c.html(
     <>
       <Partial target="#tabs" swap="outerHTML">
-        <Tabs userName={userName} isRead={isRead} counts={counts} locale={locale} />
+        <Tabs userName={userName} isMine isRead={isRead} counts={counts} locale={locale} />
       </Partial>
       {tabEmpty ? (
         <Partial target="#list-footer" swap="innerHTML">
@@ -563,4 +637,31 @@ userPage.post("/:userName/pages/:pageId/delete", async (c) => {
   if (!isHtmx(c)) return c.redirect(listHref(self.user.name, isRead), 303);
   // Old: no toast after a delete.
   return itemRemovedResponse(c, { userId: self.user.id, userName: self.user.name, isRead, toast: null });
+});
+
+// "Add to your unread" on someone else's list (old requestAddToMyUnread). Any signed-in user; the page
+// is looked up by id only (old behavior, decision 12). Old UI: a success toast, nothing on error.
+userPage.post("/:userName/pages/:pageId/copy", async (c) => {
+  const me = c.var.user;
+  const ok = me ? await copyPageToUser(createDb(c.env.DB), me.id, c.req.param("pageId")) : false;
+  if (!isHtmx(c)) return c.redirect(`/${c.req.param("userName")}`, 303);
+  return toastOnly(c, ok ? { type: "success", message: t("Added to your unread", c.var.locale) } : null);
+});
+
+// "Mark all as read" (old requestMarkAllAsRead, confirm in the UI). Re-renders the Unread tab.
+userPage.post("/:userName/pages/read-all", async (c) => {
+  const self = await loadSelf(c);
+  if (!self) return c.notFound();
+  await markAllPagesRead(self.db, self.user.id);
+  if (!isHtmx(c)) return c.redirect(listHref(self.user.name, false), 303);
+  const locale = c.var.locale;
+  const { counts, pages } = await renderRegion(c, { userId: self.user.id, userName: self.user.name, isMine: true, isRead: false }, null);
+  return c.html(
+    <>
+      <ListRegion userName={self.user.name} isMine canCopy={false} isRead={false} counts={counts} pages={pages} locale={locale} />
+      <Partial target="#toast" swap="innerHTML">
+        <ToastView toast={{ type: "success", message: t("Marked all as read", locale) }} />
+      </Partial>
+    </>,
+  );
 });

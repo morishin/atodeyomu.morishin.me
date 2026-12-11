@@ -5,6 +5,9 @@
 //   empty, and must not be a reserved name (src/reserved-names.ts, case-insensitive; new in the
 //   rebuild). Any DB error (e.g. UNIQUE on name) -> "This name is already taken." (translated).
 // - POST is CSRF-checked (Origin / Sec-Fetch-Site), like the list page's form posts.
+// - POST /welcome/delete: "Cancel creating account" (old DeleteUserForm / requestDeleteUser). The old
+//   app's only way to delete an account; no confirm dialog (old). Deletes the user, and through
+//   ON DELETE CASCADE its sessions, accounts and pages; signs out; redirects to /.
 import { count, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Context } from "hono";
@@ -14,7 +17,7 @@ import { createDb } from "./auth";
 import * as schema from "./db/schema";
 import type { AppEnv } from "./env";
 import { t } from "./i18n";
-import { INVALID_NAME_CHAR, isReservedName } from "./reserved-names";
+import { deleteUser, saveUserName } from "./users";
 import { noindexMeta } from "./views/meta";
 
 export const welcome = new Hono<AppEnv>();
@@ -64,6 +67,11 @@ const render = (c: Context<AppEnv>, currentName: string, errorMessage?: string) 
           {errorMessage}
         </p>
       ) : null}
+      <form method="post" action="/welcome/delete" class="welcome-cancel">
+        <button type="submit" class="button button-ghost button-danger">
+          {t("Cancel creating account", locale)}
+        </button>
+      </form>
     </section>,
     // Old /welcome had only `robots: noindex, nofollow`: the title is the site's default title.
     { meta: noindexMeta(locale) },
@@ -84,23 +92,19 @@ welcome.post("/", async (c) => {
   const form = await c.req.formData();
   const name = form.get("name");
   if (typeof name !== "string") return c.text("Bad Request", 400);
-  // Same character check as the old app. The old app also let the empty string through (the input
-  // only had `required`); an empty name makes `/` redirect to itself forever, so reject it here too.
-  if (name === "" || INVALID_NAME_CHAR.test(name)) {
-    return render(c, name, "Invalid character in user name. Use [a-zA-Z0-9_-].");
-  }
-  // New: names that collide with routes / static files (the old app had no such check here).
-  if (isReservedName(name)) {
-    return render(c, name, t("This name is not available.", c.var.locale));
-  }
-  try {
-    await createDb(c.env.DB)
-      .update(schema.user)
-      .set({ name, registerCompleted: true })
-      .where(eq(schema.user.id, user.id));
-  } catch (error) {
-    console.error(error);
-    return render(c, name, t("This name is already taken.", c.var.locale));
-  }
+  const error = await saveUserName(createDb(c.env.DB), user.id, name, c.var.locale);
+  if (error) return render(c, name, error);
   return c.redirect(`/${name}`, 302);
+});
+
+welcome.post("/delete", async (c) => {
+  const sessionUser = c.var.user;
+  // Old: { state: "error" } -> alert("Unexpected error occurred"). No page to show here: 404 like GET.
+  if (!sessionUser) return c.notFound();
+  // Sign out first (deletes the session row and returns the cookie-clearing Set-Cookie headers).
+  const signOut = await c.var.auth.api.signOut({ headers: c.req.raw.headers, asResponse: true });
+  await deleteUser(createDb(c.env.DB), sessionUser.id);
+  const headers = new Headers({ Location: "/" });
+  for (const cookie of signOut.headers.getSetCookie()) headers.append("Set-Cookie", cookie);
+  return new Response(null, { status: 302, headers });
 });

@@ -2,12 +2,14 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { csrf } from "hono/csrf";
 
+import { account } from "./account";
 import { api } from "./api";
 import { createAuth, createDb } from "./auth";
 import { devLogin } from "./dev-login";
 import type { AppEnv } from "./env";
 import { METADATA_ROUTE_CACHE_CONTROL, ROBOTS_TXT, buildSitemap, sitemapUsers } from "./feeds";
 import { detectLocale } from "./i18n";
+import { images } from "./images";
 import { Landing, landingJsonLd } from "./landing";
 import { userPage } from "./user-page";
 import { enLandingMeta, layoutMeta, noindexMeta } from "./views/meta";
@@ -66,6 +68,8 @@ app.post("/logout", async (c) => {
 app.route("/welcome", welcome);
 app.route("/dev", devLogin);
 app.route("/api", api);
+// Profile pictures from R2 (src/images.ts).
+app.route("/images", images);
 
 // Signed-in users go to their list (or /welcome until registered); others get the landing page.
 const redirectSignedIn = (c: Context<AppEnv>) => {
@@ -120,7 +124,9 @@ app.notFound((c) => {
   );
 });
 
-// /{userName} and its actions. Last: `/:userName` would otherwise shadow the routes above.
+// /{userName}/settings/* (src/account.tsx), then /{userName} and its actions. Last: `/:userName`
+// would otherwise shadow the routes above.
+app.route("/", account);
 app.route("/", userPage);
 
 export default app;

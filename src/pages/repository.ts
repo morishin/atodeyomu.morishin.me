@@ -146,6 +146,41 @@ export const deletePage = async (db: Db, userId: string, pageId: string): Promis
   return row ?? null;
 };
 
+// "Add to your unread" on someone else's list (old requestAddToMyUnread). Like the old action there is
+// no check on whose page it is (decision 12: a private user's page can be copied by id). Upsert on
+// (userId, url): a new row copies title / description / image; an existing row only gets
+// createdAt = now and readAt = null (title etc. are kept). Returns false when the page id is unknown.
+export const copyPageToUser = async (db: Db, userId: string, pageId: string): Promise<boolean> => {
+  const [source] = await db.select().from(schema.page).where(eq(schema.page.id, pageId)).limit(1);
+  if (!source) return false;
+  const now = new Date();
+  await db
+    .insert(schema.page)
+    .values({
+      id: createPageId(),
+      userId,
+      url: source.url,
+      title: source.title,
+      description: source.description,
+      image: source.image,
+      readAt: null,
+      createdAt: now,
+    })
+    .onConflictDoUpdate({
+      target: [schema.page.userId, schema.page.url],
+      set: { createdAt: now, readAt: null },
+    });
+  return true;
+};
+
+// "Mark all as read" (old requestMarkAllAsRead): every unread page of the user gets readAt = now.
+export const markAllPagesRead = async (db: Db, userId: string): Promise<void> => {
+  await db
+    .update(schema.page)
+    .set({ readAt: new Date() })
+    .where(and(eq(schema.page.userId, userId), isNull(schema.page.readAt)));
+};
+
 export const findUserByName = async (db: Db, name: string) => {
   const [row] = await db
     .select({ id: schema.user.id, name: schema.user.name, image: schema.user.image, private: schema.user.private })

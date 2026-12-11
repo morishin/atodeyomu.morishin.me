@@ -6,8 +6,12 @@ import { htmlLang, t } from "../i18n";
 import type { HeadMeta } from "./meta";
 
 // Bump when public/styles/app.css changes so browsers don't keep a stale copy.
-const CSS_VERSION = "6";
+const CSS_VERSION = "7";
 const HTMX_SRC = "/vendor/htmx-4.0.2.min.js";
+
+// Old RegisterWorker (rendered from the root layout on every page): register /sw.js (scope "/").
+// The only inline script of the app; public/sw.js itself does nothing (no cache, no offline).
+const REGISTER_SW = `if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");`;
 
 declare module "hono" {
   interface ContextRenderer {
@@ -79,6 +83,16 @@ export const renderer = jsxRenderer(({ children, meta, jsonLd }) => {
           </a>
         </header>
         <main class="container">{children}</main>
+        <script dangerouslySetInnerHTML={{ __html: REGISTER_SW }}></script>
+        {/* Cloudflare Web Analytics (decision 9; old: Vercel Analytics + Speed Insights). Only when the
+            site token is configured (CF_WEB_ANALYTICS_TOKEN, see src/env.ts). */}
+        {c.env?.CF_WEB_ANALYTICS_TOKEN ? (
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: c.env.CF_WEB_ANALYTICS_TOKEN })}
+          ></script>
+        ) : null}
       </body>
     </html>
   );

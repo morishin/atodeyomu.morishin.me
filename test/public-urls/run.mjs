@@ -199,7 +199,8 @@ const cases = [
       const r = await request(`/${priv.name}`, { cookie: ownerCookie });
       check(e, "owner: status", r.status, 200);
       checkUserMeta(e, r.text, { name: priv.name, isRead: false, locale: "ja", isPrivate: true, image: null });
-      checkTrue(e, "owner: Private badge", r.text.includes('<span class="badge">非公開</span>'));
+      // The badge opens the "Change visibility" dialog (src/account.tsx).
+      checkTrue(e, "owner: Private badge", /<button[^>]*popovertarget="visibility-dialog"[^>]*>🔒 非公開<\/button>/.test(r.text));
       checkTrue(e, "owner: no RSS URLs", !r.text.includes("/rss"));
       checkTrue(e, "owner: add form", r.text.includes(`action="/${priv.name}/pages"`));
       checkTrue(e, "owner: Logout", r.text.includes('action="/logout"'));
