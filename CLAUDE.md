@@ -16,12 +16,14 @@ Stack: Hono 5 + `hono/jsx` (SSR) + htmx 4.0.2, plain CSS (no build step), Cloudf
 - `npm run db:generate` — regenerate SQL in `migrations/` from `src/db/schema.ts` (drizzle-kit generate).
 - `npm run db:tables:local` — list tables in the local D1.
 - `npm run lint` / `npm run typecheck` — `tsc --noEmit`.
+- PageInfo comparison (old happy-dom vs new HTMLRewriter): `npm run test:pageinfo:server` (fixtures on :8790), then `npm run test:pageinfo -- http://localhost:<port>` against a dev server started with `DEV_LOGIN=1` (e.g. `npx wrangler dev --local --port 3001 --var DEV_LOGIN:1`). It calls `/dev/page-info` and compares with `test/pageinfo/golden.json`. Regenerate the golden only with the old app checked out: `OLD_REPO=<old checkout> npm run test:pageinfo:golden`.
 
 ## Rules
 
 - Local only for now: never run `wrangler deploy`, and never use `--remote` with D1 commands. Always pass `--local` explicitly.
 - Schema changes: edit `src/db/schema.ts` → `npm run db:generate` → review the generated SQL → `npm run db:migrate:local`. Never edit or rename an already-applied migration; add a new one. Don't use `drizzle-kit migrate` / `push`.
 - Secrets for local dev go in `.dev.vars` (gitignored). Never commit them. Keys: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (`http://localhost:3000`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, optional `DEV_LOGIN=1`.
+- Pages: `src/pages/page-info.ts` (fetch + HTMLRewriter extraction, see its header for the old-behavior notes), `src/pages/repository.ts` (queries; `addPage()` is the shared add path), `src/user-page.tsx` (`/:userName` + htmx actions, mounted last), `src/api.ts` (`/api/*` except auth).
 - Auth: `src/auth.ts` (`createAuth(env)` per request). `c.var.user` / `c.var.session` are set by middleware in `src/app.tsx` (null when signed out). First sign-in logic lives in `databaseHooks.user.create.before`. `personalAccessToken` has `returned: false` — read it from the DB, not from the session.
 - `/dev/login` (`src/dev-login.tsx`) signs in without Google, only when `DEV_LOGIN=1` and the host is localhost. Put `DEV_LOGIN` in `.dev.vars` only — never in `wrangler.jsonc` vars.
 - Bindings are accessed through `c.env` (`src/env.ts`); `process.env` is not available.
