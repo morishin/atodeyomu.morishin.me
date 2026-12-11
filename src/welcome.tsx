@@ -31,11 +31,17 @@ const render = (c: Context<AppEnv>, currentName: string, errorMessage?: string) 
     <section class="card">
       <h1>Welcome</h1>
       <p>Choose your username</p>
-      <form method="post" action="/welcome">
-        <input type="text" name="name" value={currentName} required />
-        <button type="submit">Save Username</button>
+      <form method="post" action="/welcome" class="form-row">
+        <input type="text" name="name" value={currentName} required aria-label="Username" class="input" />
+        <button type="submit" class="button button-primary">
+          Save Username
+        </button>
       </form>
-      {errorMessage ? <p role="alert">{errorMessage}</p> : null}
+      {errorMessage ? (
+        <p role="alert" class="error-text">
+          {errorMessage}
+        </p>
+      ) : null}
     </section>,
     { title: "Welcome - ato de yomu", robots: "noindex, nofollow" },
   );
@@ -54,8 +60,9 @@ welcome.post("/", async (c) => {
   const form = await c.req.formData();
   const name = form.get("name");
   if (typeof name !== "string") return c.text("Bad Request", 400);
-  // Same check as the old app (it allows the empty string; the input has `required` instead).
-  if (/[^a-zA-Z0-9_-]/.test(name)) {
+  // Same character check as the old app. The old app also let the empty string through (the input
+  // only had `required`); an empty name makes `/` redirect to itself forever, so reject it here too.
+  if (name === "" || /[^a-zA-Z0-9_-]/.test(name)) {
     return render(c, name, "Invalid character in user name. Use [a-zA-Z0-9_-].");
   }
   try {
