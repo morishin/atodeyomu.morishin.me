@@ -1,0 +1,29 @@
+{
+  "name": "atodeyomu",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply atodeyomu-local --local",
+    "db:migrations:list:local": "wrangler d1 migrations list atodeyomu-local --local",
+    "db:tables:local": "wrangler d1 execute atodeyomu-local --local --command \"SELECT name FROM sqlite_master WHERE type='table' ORDER BY name\"",
+    "vendor:htmx": "cp node_modules/htmx.org/dist/htmx.min.js public/vendor/htmx-4.0.2.min.js"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "hono": "5.0.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261209.1",
+    "drizzle-kit": "0.31.11",
+    "htmx.org": "4.0.2",
+    "typescript": "7.0.2",
+    "wrangler": "4.173.1"
+  }
+}

@@ -1,0 +1,23 @@
+// Local-only Wrangler config for the ato de yomu rebuild.
+// No routes / custom domains / production settings on purpose: this is not
+// meant to be deployed yet. Always pass --local to D1 commands.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "atodeyomu-rebuild-local",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "assets": {
+    // public/ keeps the same URL paths as the old Next.js app (/manifest.json, /sw.js, ...)
+    "directory": "public"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "atodeyomu-local",
+      // Placeholder: only the local (Miniflare) D1 is used. Replace when a real D1 is created.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
