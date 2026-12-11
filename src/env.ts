@@ -1,4 +1,5 @@
 import type { Auth } from "./auth";
+import type { Locale } from "./i18n";
 
 // Bindings declared in wrangler.jsonc, plus secrets/vars from .dev.vars (local) or
 // `wrangler secret` (later). Access them via `c.env` (process.env is not used).
@@ -20,6 +21,8 @@ export type Variables = {
   auth: Auth;
   user: SessionData["user"] | null;
   session: SessionData["session"] | null;
+  // Display language for this request (src/i18n.ts detectLocale).
+  locale: Locale;
 };
 
 export type AppEnv = {

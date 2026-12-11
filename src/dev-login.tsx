@@ -11,6 +11,7 @@ import { Hono } from "hono";
 
 import type { AppEnv } from "./env";
 import { fetchPageInfo } from "./pages/page-info";
+import { noindexMeta } from "./views/meta";
 
 export const devLogin = new Hono<AppEnv>();
 
@@ -45,7 +46,7 @@ devLogin.get("/login", (c) =>
         </button>
       </form>
     </section>,
-    { title: "Dev login", robots: "noindex, nofollow" },
+    { meta: { ...noindexMeta(c.var.locale), title: "Dev login" } },
   ),
 );
 

@@ -76,6 +76,14 @@ export const listPagesAfter = async (
     .limit(limit);
 };
 
+// Every page of one tab, in list order (RSS: no paging, no limit, like the old feed).
+export const listAllPages = (db: Db, userId: string, isRead: boolean): Promise<PageRow[]> =>
+  db
+    .select()
+    .from(schema.page)
+    .where(and(eq(schema.page.userId, userId), readCondition(isRead)))
+    .orderBy(...listOrder);
+
 export const countPages = async (db: Db, userId: string): Promise<{ unread: number; read: number }> => {
   const [unread, read] = await db.batch([
     db.select({ n: count() }).from(schema.page).where(and(eq(schema.page.userId, userId), readCondition(false))),

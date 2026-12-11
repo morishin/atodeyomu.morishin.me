@@ -1,10 +1,16 @@
 import { Hono } from "hono";
+import type { Context } from "hono";
+import { csrf } from "hono/csrf";
 
 import { api } from "./api";
-import { createAuth } from "./auth";
+import { createAuth, createDb } from "./auth";
 import { devLogin } from "./dev-login";
 import type { AppEnv } from "./env";
+import { METADATA_ROUTE_CACHE_CONTROL, ROBOTS_TXT, buildSitemap, sitemapUsers } from "./feeds";
+import { detectLocale } from "./i18n";
+import { Landing, landingJsonLd } from "./landing";
 import { userPage } from "./user-page";
+import { enLandingMeta, layoutMeta, noindexMeta } from "./views/meta";
 import { renderer } from "./views/renderer";
 import { welcome } from "./welcome";
 
@@ -21,6 +27,8 @@ app.use("*", async (c, next) => {
   c.set("auth", auth);
   c.set("user", data?.user ?? null);
   c.set("session", data?.session ?? null);
+  // Same rules for signed-in and signed-out requests (old locale()): /en -> en, else Accept-Language.
+  c.set("locale", detectLocale(new URL(c.req.url).pathname, c.req.header("accept-language")));
   await next();
 });
 
@@ -47,6 +55,8 @@ app.post("/login", async (c) => {
   return redirectWithCookies(url, res);
 });
 
+// Origin / Sec-Fetch-Site check, same as the list page's form posts (src/user-page.tsx).
+app.use("/logout", csrf());
 app.post("/logout", async (c) => {
   if (!c.var.session) return c.redirect("/", 302);
   const res = await c.var.auth.api.signOut({ headers: c.req.raw.headers, asResponse: true });
@@ -57,24 +67,40 @@ app.route("/welcome", welcome);
 app.route("/dev", devLogin);
 app.route("/api", api);
 
-app.get("/", (c) => {
+// Signed-in users go to their list (or /welcome until registered); others get the landing page.
+const redirectSignedIn = (c: Context<AppEnv>) => {
   const user = c.var.user;
+  if (!user) return null;
   // Old app: signed-in users with registerCompleted === false are always sent to /welcome.
-  if (user && !user.registerCompleted) return c.redirect("/welcome", 302);
-  if (user) return c.redirect(`/${user.name}`, 302);
-  // TODO(P6): landing page (LandingContent).
-  return c.render(
-    <section class="card">
-      <h1>ato de yomu</h1>
-      <p>Save web pages to read later. (Rebuild in progress.)</p>
-      <form method="post" action="/login">
-        <button type="submit" class="button button-primary">
-          Sign in with Google
-        </button>
-      </form>
-    </section>,
-    { title: "ato de yomu" },
-  );
+  if (!user.registerCompleted) return c.redirect("/welcome", 302);
+  return c.redirect(`/${user.name}`, 302);
+};
+
+app.get("/", (c) => {
+  const redirect = redirectSignedIn(c);
+  if (redirect) return redirect;
+  const locale = c.var.locale;
+  return c.render(<Landing locale={locale} />, { meta: layoutMeta(locale), jsonLd: landingJsonLd(locale) });
+});
+
+// English landing page (locale is always en on /en, see detectLocale).
+app.get("/en", (c) => {
+  const redirect = redirectSignedIn(c);
+  if (redirect) return redirect;
+  return c.render(<Landing locale="en" />, { meta: enLandingMeta(), jsonLd: landingJsonLd("en") });
+});
+
+app.get("/robots.txt", () =>
+  new Response(ROBOTS_TXT, {
+    headers: { "Content-Type": "text/plain", "Cache-Control": METADATA_ROUTE_CACHE_CONTROL },
+  }),
+);
+
+app.get("/sitemap.xml", async (c) => {
+  const users = await sitemapUsers(createDb(c.env.DB));
+  return new Response(buildSitemap(users), {
+    headers: { "Content-Type": "application/xml", "Cache-Control": METADATA_ROUTE_CACHE_CONTROL },
+  });
 });
 
 // HTML 404 page for everything outside /api (the API keeps Hono's plain-text 404, and the token API
@@ -90,7 +116,7 @@ app.notFound((c) => {
         <a href="/">Back to the top page</a>
       </p>
     </section>,
-    { title: "404 Not Found | ato de yomu", robots: "noindex, nofollow" },
+    { meta: noindexMeta(c.var.locale, "404 Not Found") },
   );
 });
 
