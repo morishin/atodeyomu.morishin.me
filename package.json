@@ -17,7 +17,9 @@
     "test:pageinfo:server": "node test/pageinfo/server.mjs",
     "test:pageinfo": "node test/pageinfo/compare.mjs",
     "test:pageinfo:golden": "node test/pageinfo/golden-happydom.mjs",
-    "test:token-api": "node test/token-api/run.mjs --target new"
+    "test:token-api": "node test/token-api/run.mjs --target new",
+    "test:public-urls": "node test/public-urls/run.mjs",
+    "test:public-urls:golden": "node test/public-urls/golden.mjs"
   },
   "dependencies": {
     "better-auth": "1.7.30",
