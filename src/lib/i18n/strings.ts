@@ -20,6 +20,9 @@ const strings = {
   Read: {
     ja: "既読",
   },
+  "Failed to add the page": {
+    ja: "ページを追加できませんでした",
+  },
   "Mark all as read": {
     ja: "すべて既読にする",
   },

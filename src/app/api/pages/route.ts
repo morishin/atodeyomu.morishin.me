@@ -18,8 +18,11 @@ export async function POST(request: NextRequest) {
     return new Response("Invalid input", { status: 400 });
   }
 
-  const pageInfo = await PageInfo.fetch(url);
-  if (pageInfo.title === null) {
+  let pageInfo: Awaited<ReturnType<typeof PageInfo.fetch>>;
+  try {
+    pageInfo = await PageInfo.fetch(url);
+  } catch (e) {
+    console.error(`Failed to fetch page info: ${url}`, e);
     return new Response(`Failed to load page: ${url}`, { status: 400 });
   }
 
@@ -35,18 +38,18 @@ export async function POST(request: NextRequest) {
     where: {
       userId_url: {
         userId: session.user.id,
-        url,
+        url: pageInfo.url,
       },
     },
     create: {
       userId: session.user.id,
-      url,
-      title: pageInfo.title,
+      url: pageInfo.url,
+      title: pageInfo.title ?? "",
       description: pageInfo.description ?? "",
       image: pageInfo.image,
     },
     update: {
-      title: pageInfo.title,
+      title: pageInfo.title ?? "",
       description: pageInfo.description ?? "",
       image: pageInfo.image,
       createdAt: new Date().toISOString(),

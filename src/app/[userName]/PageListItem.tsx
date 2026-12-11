@@ -129,9 +129,29 @@ export const PageListItem = ({
           >
             {page.title}
           </Text>
-          <Text size="xs" textOverflow="ellipsis" lineClamp={1}>
-            {new URL(page.url).hostname}
-          </Text>
+          <HStack gap="1" alignItems="center" maxWidth="100%">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              alt=""
+              src={`${new URL(page.url).origin}/favicon.ico`}
+              width={16}
+              height={16}
+              loading="lazy"
+              ref={(img) => {
+                // The error may have fired before hydration attached onError.
+                if (img && img.complete && img.naturalWidth === 0) {
+                  img.style.display = "none";
+                }
+              }}
+              style={{ width: 16, height: 16, flexShrink: 0 }}
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+            />
+            <Text size="xs" textOverflow="ellipsis" lineClamp={1}>
+              {new URL(page.url).hostname}
+            </Text>
+          </HStack>
           <Text
             size="xs"
             textOverflow="ellipsis"

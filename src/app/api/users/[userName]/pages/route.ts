@@ -84,12 +84,12 @@ export async function POST(
     where: {
       userId_url: {
         userId: user.id,
-        url: body.url,
+        url: pageInfo.url,
       },
     },
     create: {
       userId: user.id,
-      url: body.url,
+      url: pageInfo.url,
       title: pageInfo.title ?? "",
       description: pageInfo.description ?? "",
       image: pageInfo.image,

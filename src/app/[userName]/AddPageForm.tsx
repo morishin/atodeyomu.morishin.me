@@ -33,6 +33,11 @@ export function AddPageForm({
         title: i18n("Added to your unread", locale),
         type: "success",
       });
+    } else if (state === "error") {
+      toaster.create({
+        title: i18n("Failed to add the page", locale),
+        type: "error",
+      });
     }
   }, [state, refresh, timestamp, toaster, locale]);
 
