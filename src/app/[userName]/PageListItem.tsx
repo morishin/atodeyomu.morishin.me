@@ -143,7 +143,7 @@ export const PageListItem = ({
                   img.style.display = "none";
                 }
               }}
-              style={{ width: 16, height: 16, flexShrink: 0 }}
+              style={{ width: 16, height: 16, flexShrink: 0, borderRadius: 4 }}
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
