@@ -1,0 +1,584 @@
+{
+  "{base}/basic": {
+    "ok": true,
+    "value": {
+      "url": "{base}/basic",
+      "title": "Basic page",
+      "description": "A basic description",
+      "image": "{base}/images/og.png"
+    }
+  },
+  "{base}/og-only": {
+    "ok": true,
+    "value": {
+      "url": "{base}/og-only",
+      "title": "Only OG title",
+      "description": "Only OG description",
+      "image": "https://cdn.example.test/a.png"
+    }
+  },
+  "{base}/empty-title": {
+    "ok": true,
+    "value": {
+      "url": "{base}/empty-title",
+      "title": "",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/whitespace-title": {
+    "ok": true,
+    "value": {
+      "url": "{base}/whitespace-title",
+      "title": "\n   Spaced   title\n",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/multi-title": {
+    "ok": true,
+    "value": {
+      "url": "{base}/multi-title",
+      "title": "First",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/entities-attr": {
+    "ok": true,
+    "value": {
+      "url": "{base}/entities-attr",
+      "title": "Entities in attributes",
+      "description": "Tom & Jerry \"quoted\" 'single' <tag> © 2026  nbsp &notit; &amp=raw &ampx ああ &unknown; � �",
+      "image": "{base}/img?a=1&b=2&copy=3&c=N"
+    }
+  },
+  "{base}/entities-title": {
+    "ok": true,
+    "value": {
+      "url": "{base}/entities-title",
+      "title": "A & B <C> あ ©2 ¬it; & \"q\"",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/entities-og-title": {
+    "ok": true,
+    "value": {
+      "url": "{base}/entities-og-title",
+      "title": "OG & title 😀",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/data-icon": {
+    "ok": true,
+    "value": {
+      "url": "{base}/data-icon",
+      "title": "Data icon",
+      "description": null,
+      "image": "data:,"
+    }
+  },
+  "{base}/data-icon-png": {
+    "ok": true,
+    "value": {
+      "url": "{base}/data-icon-png",
+      "title": "Data icon png",
+      "description": null,
+      "image": "data:image/png;base64,iVBORw0KGgo="
+    }
+  },
+  "{base}/shortcut-icon": {
+    "ok": true,
+    "value": {
+      "url": "{base}/shortcut-icon",
+      "title": "Shortcut",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/icon-in-body": {
+    "ok": true,
+    "value": {
+      "url": "{base}/icon-in-body",
+      "title": "Icon in body",
+      "description": null,
+      "image": "{base}/body-icon.png"
+    }
+  },
+  "{base}/icon-empty-href": {
+    "ok": true,
+    "value": {
+      "url": "{base}/icon-empty-href",
+      "title": "Empty href",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/icon-no-href": {
+    "ok": true,
+    "value": {
+      "url": "{base}/icon-no-href",
+      "title": "No href",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/og-image-and-icon": {
+    "ok": true,
+    "value": {
+      "url": "{base}/og-image-and-icon",
+      "title": "Both",
+      "description": null,
+      "image": "http://cdn.example.test/og.png"
+    }
+  },
+  "{base}/og-in-body": {
+    "ok": true,
+    "value": {
+      "url": "{base}/og-in-body",
+      "title": "OG in body",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/meta-uppercase": {
+    "ok": true,
+    "value": {
+      "url": "{base}/meta-uppercase",
+      "title": "Upper",
+      "description": "og desc",
+      "image": null
+    }
+  },
+  "{base}/uppercase-tags": {
+    "ok": true,
+    "value": {
+      "url": "{base}/uppercase-tags",
+      "title": "Upper tags",
+      "description": "upper tag desc",
+      "image": "{base}/U.png"
+    }
+  },
+  "{base}/meta-no-content": {
+    "ok": true,
+    "value": {
+      "url": "{base}/meta-no-content",
+      "title": "No content",
+      "description": "og fallback",
+      "image": null
+    }
+  },
+  "{base}/no-head": {
+    "ok": true,
+    "value": {
+      "url": "{base}/no-head",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/no-html": {
+    "ok": true,
+    "value": {
+      "url": "{base}/no-html",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/meta-after-head": {
+    "ok": true,
+    "value": {
+      "url": "{base}/meta-after-head",
+      "title": "After head",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/title-in-body": {
+    "ok": true,
+    "value": {
+      "url": "{base}/title-in-body",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/title-after-body-content": {
+    "ok": true,
+    "value": {
+      "url": "{base}/title-after-body-content",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/head-then-div": {
+    "ok": true,
+    "value": {
+      "url": "{base}/head-then-div",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/attr-unquoted": {
+    "ok": true,
+    "value": {
+      "url": "{base}/attr-unquoted",
+      "title": "Unquoted",
+      "description": "unquoted",
+      "image": "{base}/unq.png"
+    }
+  },
+  "{base}/attr-single-quote": {
+    "ok": true,
+    "value": {
+      "url": "{base}/attr-single-quote",
+      "title": "Single",
+      "description": "it's \"fine\"",
+      "image": null
+    }
+  },
+  "{base}/comment-head": {
+    "ok": true,
+    "value": {
+      "url": "{base}/comment-head",
+      "title": "Real",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/title-in-script-only": {
+    "ok": true,
+    "value": {
+      "url": "{base}/title-in-script-only",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/og-image-invalid": {
+    "ok": false
+  },
+  "{base}/no-title": {
+    "ok": true,
+    "value": {
+      "url": "{base}/no-title",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/not-html": {
+    "ok": true,
+    "value": {
+      "url": "{base}/not-html",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/plain-text": {
+    "ok": true,
+    "value": {
+      "url": "{base}/plain-text",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/sjis": {
+    "ok": true,
+    "value": {
+      "url": "{base}/sjis",
+      "title": "�e�X�g",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/bom": {
+    "ok": true,
+    "value": {
+      "url": "{base}/bom",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/status-404": {
+    "ok": true,
+    "value": {
+      "url": "{base}/status-404",
+      "title": "Not Found Page",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/status-500": {
+    "ok": true,
+    "value": {
+      "url": "{base}/status-500",
+      "title": "Server Error Page",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/empty": {
+    "ok": false
+  },
+  "{base}/whitespace-body": {
+    "ok": true,
+    "value": {
+      "url": "{base}/whitespace-body",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/status-204": {
+    "ok": false
+  },
+  "{base}/headers": {
+    "ok": true,
+    "value": {
+      "url": "{base}/headers",
+      "title": "headers",
+      "description": "{\"accept\":\"text/html\",\"lang\":\"ja,en;q=0.8\",\"ua\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\",\"cookie\":\"\"}",
+      "image": null
+    }
+  },
+  "{base}/cookie/1": {
+    "ok": true,
+    "value": {
+      "url": "{base}/cookie/final?h1=&h2=a%3D1%3B+Path%3D%2F%3B+HttpOnly&h3=b%3D2%3B+Path%3D%2Fcookie%3B+c%3D3%3B+Max-Age%3D60&h4=",
+      "title": "cookie final",
+      "description": "d=4",
+      "image": null
+    }
+  },
+  "{base}/redirect-relative/a/b": {
+    "ok": true,
+    "value": {
+      "url": "{base}/redirect-relative/c?x=1",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/redirect-absolute": {
+    "ok": true,
+    "value": {
+      "url": "{base}/basic",
+      "title": "Basic page",
+      "description": "A basic description",
+      "image": "{base}/images/og.png"
+    }
+  },
+  "{base}/redirect-no-location": {
+    "ok": false
+  },
+  "{base}/redirect-300": {
+    "ok": true,
+    "value": {
+      "url": "{base}/basic",
+      "title": "Basic page",
+      "description": "A basic description",
+      "image": "{base}/images/og.png"
+    }
+  },
+  "{base}/redirect-304": {
+    "ok": false
+  },
+  "{base}/redirect-to-404": {
+    "ok": true,
+    "value": {
+      "url": "{base}/status-404",
+      "title": "Not Found Page",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/redirect-fragment": {
+    "ok": true,
+    "value": {
+      "url": "{base}/basic#frag",
+      "title": "Basic page",
+      "description": "A basic description",
+      "image": "{base}/images/og.png"
+    }
+  },
+  "{base}/basic#input-fragment": {
+    "ok": true,
+    "value": {
+      "url": "{base}/basic#input-fragment",
+      "title": "Basic page",
+      "description": "A basic description",
+      "image": "{base}/images/og.png"
+    }
+  },
+  "{base}/loop": {
+    "ok": false
+  },
+  "{base}/hops/19": {
+    "ok": true,
+    "value": {
+      "url": "{base}/hops/0",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/hops/20": {
+    "ok": false
+  },
+  "{base}/large-icon-at-end": {
+    "ok": true,
+    "value": {
+      "url": "{base}/large-icon-at-end",
+      "title": "Large",
+      "description": null,
+      "image": "{base}/late.png"
+    }
+  },
+  "{base}/large-og": {
+    "ok": true,
+    "value": {
+      "url": "{base}/large-og",
+      "title": "Large og",
+      "description": null,
+      "image": "{base}/og.png"
+    }
+  },
+  "{base}/missing-route": {
+    "ok": true,
+    "value": {
+      "url": "{base}/missing-route",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/head-no-close": {
+    "ok": true,
+    "value": {
+      "url": "{base}/head-no-close",
+      "title": "T",
+      "description": "in body after unclosed head",
+      "image": "{base}/x.png"
+    }
+  },
+  "{base}/doctype-head-no-html": {
+    "ok": true,
+    "value": {
+      "url": "{base}/doctype-head-no-html",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/html-no-head": {
+    "ok": true,
+    "value": {
+      "url": "{base}/html-no-head",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/comment-before-html": {
+    "ok": true,
+    "value": {
+      "url": "{base}/comment-before-html",
+      "title": "T",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/element-before-html": {
+    "ok": true,
+    "value": {
+      "url": "{base}/element-before-html",
+      "title": "T",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/nested-head-in-body": {
+    "ok": true,
+    "value": {
+      "url": "{base}/nested-head-in-body",
+      "title": "late head",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/two-heads": {
+    "ok": true,
+    "value": {
+      "url": "{base}/two-heads",
+      "title": null,
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/svg-title-in-head": {
+    "ok": true,
+    "value": {
+      "url": "{base}/svg-title-in-head",
+      "title": "svg in head",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/no-html-icon": {
+    "ok": true,
+    "value": {
+      "url": "{base}/no-html-icon",
+      "title": null,
+      "description": null,
+      "image": "{base}/i.png"
+    }
+  },
+  "{base}/after-html-close": {
+    "ok": true,
+    "value": {
+      "url": "{base}/after-html-close",
+      "title": "T",
+      "description": null,
+      "image": "{base}/after.png"
+    }
+  },
+  "{base}/title-with-tags": {
+    "ok": true,
+    "value": {
+      "url": "{base}/title-with-tags",
+      "title": "a bold & c",
+      "description": null,
+      "image": null
+    }
+  },
+  "{base}/upper-attr-value": {
+    "ok": true,
+    "value": {
+      "url": "{base}/upper-attr-value",
+      "title": "x",
+      "description": null,
+      "image": null
+    }
+  },
+  "http://nonexistent.invalid/": {
+    "ok": false
+  },
+  "not a url": {
+    "ok": false
+  },
+  "ftp://127.0.0.1/": {
+    "ok": false
+  },
+  "": {
+    "ok": false
+  }
+}

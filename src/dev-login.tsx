@@ -10,6 +10,7 @@
 import { Hono } from "hono";
 
 import type { AppEnv } from "./env";
+import { fetchPageInfo } from "./pages/page-info";
 
 export const devLogin = new Hono<AppEnv>();
 
@@ -45,6 +46,16 @@ devLogin.get("/login", (c) =>
     { title: "Dev login", robots: "noindex, nofollow" },
   ),
 );
+
+// PageInfo check for test/pageinfo/compare.mjs: GET /dev/page-info?url=... -> { ok, value }.
+devLogin.get("/page-info", async (c) => {
+  const url = c.req.query("url") ?? "";
+  try {
+    return c.json({ ok: true, value: await fetchPageInfo(url) });
+  } catch (error) {
+    return c.json({ ok: false, error: String(error) });
+  }
+});
 
 devLogin.post("/login", async (c) => {
   const form = await c.req.formData();
