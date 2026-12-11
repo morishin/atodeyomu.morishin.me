@@ -1,6 +1,7 @@
 import { Window } from "happy-dom";
 
 type PageInfo = {
+  url: string;
   title: string | null;
   description: string | null;
   image: string | null;
@@ -18,11 +19,21 @@ const PageInfo = {
       redirectCount++
     ) {
       const res = await fetch(nextUrl, {
-        headers: { Accept: "text/html", Cookie: cookies.join("; ") },
+        headers: {
+          Accept: "text/html",
+          "Accept-Language": "ja,en;q=0.8",
+          "User-Agent":
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          Cookie: cookies.join("; "),
+        },
         redirect: "manual", // To follow redirects with cookies
       });
-      if (res.redirected || (res.status >= 300 && res.status < 400)) {
-        nextUrl = res.url;
+      if (res.status >= 300 && res.status < 400) {
+        const location = res.headers.get("location");
+        if (!location) {
+          break;
+        }
+        nextUrl = new URL(location, nextUrl).href;
         cookies = res.headers.getSetCookie();
       } else {
         html = await res.text();
@@ -33,8 +44,10 @@ const PageInfo = {
       throw new Error("Failed to fetch HTML");
     }
 
+    const finalUrl = nextUrl;
+
     const happyDOMWindow = new Window({
-      url,
+      url: finalUrl,
       settings: {
         disableComputedStyleRendering: true,
         disableCSSFileLoading: true,
@@ -58,23 +71,26 @@ const PageInfo = {
 
     const absoluteIconImageUrl = (
       baseUrl: string,
-      targetUrl: string | undefined
+      targetUrl: string | null | undefined
     ) => {
       if (!targetUrl) return null;
       return new URL(targetUrl, baseUrl).href;
     };
 
+    const linkIcon = absoluteIconImageUrl(
+      finalUrl,
+      happyDOMWindow.document
+        .querySelector('link[rel="icon"]')
+        ?.getAttribute("href")
+    );
     const image =
-      absoluteIconImageUrl(
-        url,
-        happyDOMWindow.document
-          .querySelector('link[rel="icon"]')
-          ?.getAttribute("href")
-      ) ?? getMetaContent("property", "og:image");
+      absoluteIconImageUrl(finalUrl, getMetaContent("property", "og:image")) ??
+      linkIcon;
 
     await happyDOMWindow.happyDOM.close();
 
     return {
+      url: finalUrl,
       title,
       description,
       image,

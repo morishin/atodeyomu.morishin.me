@@ -23,9 +23,11 @@ export async function requestAddPage(
     return { state: "error", timestamp: Date.now() };
   }
 
-  const pageInfo = await PageInfo.fetch(url);
-
-  if (pageInfo.title === null) {
+  let pageInfo: Awaited<ReturnType<typeof PageInfo.fetch>>;
+  try {
+    pageInfo = await PageInfo.fetch(url);
+  } catch (e) {
+    console.error(`Failed to fetch page info: ${url}`, e);
     return { state: "error", timestamp: Date.now() };
   }
 
@@ -33,18 +35,18 @@ export async function requestAddPage(
     where: {
       userId_url: {
         userId: session.user.id,
-        url,
+        url: pageInfo.url,
       },
     },
     create: {
       userId: session.user.id,
-      url,
-      title: pageInfo.title,
+      url: pageInfo.url,
+      title: pageInfo.title ?? "",
       description: pageInfo.description ?? "",
       image: pageInfo.image,
     },
     update: {
-      title: pageInfo.title,
+      title: pageInfo.title ?? "",
       description: pageInfo.description ?? "",
       image: pageInfo.image,
       createdAt: new Date().toISOString(),
