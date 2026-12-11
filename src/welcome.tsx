@@ -43,8 +43,8 @@ const render = (c: Context<AppEnv>, currentName: string, errorMessage?: string) 
 welcome.get("/", async (c) => {
   const user = await loadUser(c);
   if (!user) return c.notFound();
-  // Old app: redirect to /{name}. TODO(P3): switch to `/${user.name}` once that page exists.
-  if (user.pageCount > 0 || user.registerCompleted) return c.redirect("/", 302);
+  // Old app: redirect to /{name}.
+  if (user.pageCount > 0 || user.registerCompleted) return c.redirect(`/${user.name}`, 302);
   return render(c, user.name);
 });
 
@@ -68,6 +68,5 @@ welcome.post("/", async (c) => {
     // TODO(P6): i18n (old app translated this message).
     return render(c, name, "This name is already taken.");
   }
-  // Old app went to /{name}. Until P3 adds that page, go to / (which shows the signed-in state).
-  return c.redirect("/", 302);
+  return c.redirect(`/${name}`, 302);
 });

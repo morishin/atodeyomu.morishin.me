@@ -1,7 +1,7 @@
 import { jsxRenderer } from "hono/jsx-renderer";
 
 // Bump when public/styles/app.css changes so browsers don't keep a stale copy.
-const CSS_VERSION = "1";
+const CSS_VERSION = "3";
 const HTMX_SRC = "/vendor/htmx-4.0.2.min.js";
 
 declare module "hono" {

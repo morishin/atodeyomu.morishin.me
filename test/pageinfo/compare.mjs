@@ -14,8 +14,12 @@ const golden = JSON.parse(readFileSync(new URL("./golden.json", import.meta.url)
 
 // Known differences, accepted (see the report / src/pages/page-info.ts).
 const knownDifferences = new Set([
-  // happy-dom's parser stops an unquoted attribute value at "&"; HTMLRewriter keeps the whole value.
+  // happy-dom's parser cuts an unquoted attribute value at the first character outside
+  // [A-Za-z0-9-_:.$@?{}/] ("&", ",", "=", ...); HTMLRewriter keeps the whole value (HTML spec).
+  // example.com's <link rel=icon href=data:,> was "data:" in the old app and is "data:," now (C-14b).
   "{base}/attr-unquoted",
+  "{base}/data-icon-unquoted",
+  "{base}/og-image-unquoted-query",
   // happy-dom parses tags inside <title> as elements; HTMLRewriter treats <title> as RCDATA (HTML spec).
   "{base}/title-with-tags",
   // Workers' fetch does not send a header with an empty value: the old code sent "Cookie: " (empty)

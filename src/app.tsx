@@ -1,8 +1,10 @@
 import { Hono } from "hono";
 
+import { api } from "./api";
 import { createAuth } from "./auth";
 import { devLogin } from "./dev-login";
 import type { AppEnv } from "./env";
+import { userPage } from "./user-page";
 import { renderer } from "./views/renderer";
 import { welcome } from "./welcome";
 
@@ -53,35 +55,27 @@ app.post("/logout", async (c) => {
 
 app.route("/welcome", welcome);
 app.route("/dev", devLogin);
+app.route("/api", api);
 
 app.get("/", (c) => {
   const user = c.var.user;
   // Old app: signed-in users with registerCompleted === false are always sent to /welcome.
   if (user && !user.registerCompleted) return c.redirect("/welcome", 302);
-  // TODO(P3): signed-in users are redirected to /{name} once the list page exists.
+  if (user) return c.redirect(`/${user.name}`, 302);
+  // TODO(P6): landing page (LandingContent).
   return c.render(
     <section class="card">
       <h1>ato de yomu</h1>
-      {user ? (
-        <>
-          <p>
-            Signed in as <strong>{user.name}</strong> ({user.email})
-          </p>
-          <form method="post" action="/logout">
-            <button type="submit">Sign out</button>
-          </form>
-        </>
-      ) : (
-        <>
-          <p>Save web pages to read later. (Rebuild in progress.)</p>
-          <form method="post" action="/login">
-            <button type="submit">Sign in with Google</button>
-          </form>
-        </>
-      )}
+      <p>Save web pages to read later. (Rebuild in progress.)</p>
+      <form method="post" action="/login">
+        <button type="submit">Sign in with Google</button>
+      </form>
     </section>,
     { title: "ato de yomu" },
   );
 });
+
+// /{userName} and its actions. Last: `/:userName` would otherwise shadow the routes above.
+app.route("/", userPage);
 
 export default app;

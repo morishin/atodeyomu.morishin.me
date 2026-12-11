@@ -80,6 +80,24 @@
       "image": "data:,"
     }
   },
+  "{base}/data-icon-unquoted": {
+    "ok": true,
+    "value": {
+      "url": "{base}/data-icon-unquoted",
+      "title": "Example Domain",
+      "description": null,
+      "image": "data:"
+    }
+  },
+  "{base}/og-image-unquoted-query": {
+    "ok": true,
+    "value": {
+      "url": "{base}/og-image-unquoted-query",
+      "title": "x",
+      "description": null,
+      "image": "https://cdn.example.test/a.png?w"
+    }
+  },
   "{base}/data-icon-png": {
     "ok": true,
     "value": {

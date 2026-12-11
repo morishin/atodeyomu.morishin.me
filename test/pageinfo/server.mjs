@@ -39,6 +39,10 @@ const routes = {
   "/entities-title": () => html(`<html><head><title>A &amp; B &lt;C&gt; &#12354; &copy2 &notit; &amp &quot;q&quot;</title></head><body></body></html>`),
   "/entities-og-title": () => html(`<html><head><meta property="og:title" content="OG &amp; title &#x1F600;"></head><body></body></html>`),
   "/data-icon": () => html(`<!doctype html><html><head><title>Data icon</title><link rel="icon" href="data:,"></head><body></body></html>`),
+  // Same markup as https://example.com/ (unquoted). Old (happy-dom) saved "data:" here: its parser
+  // cuts unquoted attribute values at characters outside [A-Za-z0-9-_:.$@?{}/] (C-14b).
+  "/data-icon-unquoted": () => html(`<!doctype html><html lang="en"><head><title>Example Domain</title><link rel=icon href=data:,></head><body></body></html>`),
+  "/og-image-unquoted-query": () => html(`<html><head><title>x</title><meta property=og:image content=https://cdn.example.test/a.png?w=100&h=50></head></html>`),
   "/data-icon-png": () =>
     html(`<html><head><title>Data icon png</title><link rel="icon" href="data:image/png;base64,iVBORw0KGgo="></head><body></body></html>`),
   "/shortcut-icon": () => html(`<html><head><title>Shortcut</title><link rel="shortcut icon" href="/s.ico"><link rel="apple-touch-icon" href="/a.png"></head><body></body></html>`),

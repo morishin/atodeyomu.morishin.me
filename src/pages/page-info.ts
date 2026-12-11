@@ -23,6 +23,16 @@
 // - image: meta[property="og:image"] in head, else the first link[rel="icon"] anywhere in the document;
 //   both resolved against the final URL. An empty / missing href gives null. data: URLs are kept as
 //   resolved by `new URL()` (e.g. "data:," stays "data:,"). An unparsable URL is a failure (old: throws).
+//
+// Known differences from the old code (test/pageinfo/compare.mjs lists them):
+// - Unquoted attribute values: happy-dom 15 cut them at the first character outside
+//   [A-Za-z0-9-_:.$@?{}/]; HTMLRewriter keeps the whole value as the HTML spec says. example.com's
+//   `<link rel=icon href=data:,>` was saved as "data:" and is now "data:," (C-14b); minified pages with
+//   `content=https://...?w=100` lost everything after "=".
+// - Tags inside <title>: happy-dom parsed them as elements (textContent drops them); HTMLRewriter
+//   treats <title> as RCDATA (spec), so "<b>" stays in the text.
+// - The first request has no Cookie header (Workers' fetch drops a header with an empty value; the old
+//   code sent "Cookie: "). Later hops send the same Cookie values.
 // - Attribute values are matched case-sensitively, like happy-dom (rel="ICON" does not match). The
 //   selectors use the `s` flag because HTMLRewriter otherwise matches some attributes (e.g. rel)
 //   case-insensitively, as the HTML spec says for selectors.

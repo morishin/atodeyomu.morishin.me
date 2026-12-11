@@ -9,6 +9,8 @@ export const cases = [
   "/entities-title",
   "/entities-og-title",
   "/data-icon",
+  "/data-icon-unquoted",
+  "/og-image-unquoted-query",
   "/data-icon-png",
   "/shortcut-icon",
   "/icon-in-body",
