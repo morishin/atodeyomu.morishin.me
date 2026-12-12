@@ -5,24 +5,24 @@
  * a browser caches each @import separately, so a bump has to reach them too.
  */
 
-@import url("./tokens.css?v=22") layer(tokens);
-@import url("./base.css?v=22") layer(base);
-@import url("./layout.css?v=22") layer(layout);
+@import url("./tokens.css?v=23") layer(tokens);
+@import url("./base.css?v=23") layer(base);
+@import url("./layout.css?v=23") layer(layout);
 
-@import url("./components/button.css?v=22") layer(components);
-@import url("./components/input.css?v=22") layer(components);
-@import url("./components/dialog.css?v=22") layer(components);
-@import url("./components/toast.css?v=22") layer(components);
-@import url("./components/card.css?v=22") layer(components);
-@import url("./components/avatar.css?v=22") layer(components);
-@import url("./components/tabs.css?v=22") layer(components);
-@import url("./components/badge.css?v=22") layer(components);
-@import url("./components/popover.css?v=22") layer(components);
-@import url("./components/list-item.css?v=22") layer(components);
+@import url("./components/button.css?v=23") layer(components);
+@import url("./components/input.css?v=23") layer(components);
+@import url("./components/dialog.css?v=23") layer(components);
+@import url("./components/toast.css?v=23") layer(components);
+@import url("./components/card.css?v=23") layer(components);
+@import url("./components/avatar.css?v=23") layer(components);
+@import url("./components/tabs.css?v=23") layer(components);
+@import url("./components/badge.css?v=23") layer(components);
+@import url("./components/popover.css?v=23") layer(components);
+@import url("./components/list-item.css?v=23") layer(components);
 
-@import url("./pages/landing.css?v=22") layer(pages);
-@import url("./pages/user.css?v=22") layer(pages);
-@import url("./pages/welcome.css?v=22") layer(pages);
+@import url("./pages/landing.css?v=23") layer(pages);
+@import url("./pages/user.css?v=23") layer(pages);
+@import url("./pages/welcome.css?v=23") layer(pages);
 
 /* Page navigations get a cross-document view transition (Safari etc.; others just navigate). Tab switches are
  * htmx swaps with a same-document view transition (components/tabs.css). */
