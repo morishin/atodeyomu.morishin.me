@@ -254,7 +254,7 @@ const strings = {
       ja: "ワンタップでウェブページを保存。既読・未読を管理しながら、自分のリーディングリストを公開することも非公開にすることもできます。",
     },
   "Why ato de yomu?": {
-    ja: "ato de yomu の特徴",
+    ja: "あとで読むの特徴",
   },
   "A simple, fast reading list app that respects your time.": {
     ja: "あとで読むだけのために作った、シンプルで速いリーディングリストです。",
@@ -298,7 +298,7 @@ const strings = {
     ja: "無料で使える",
   },
   "ato de yomu is free to use. No ads, no tracking pixels, no upsell.": {
-    ja: "ato de yomu は無料で使えます。広告もトラッキングピクセルも、アップセルもありません。",
+    ja: "あとで読むは無料で使えます。広告もトラッキングピクセルも、アップセルもありません。",
   },
   "How to save a page": {
     ja: "ページの保存方法",
@@ -336,17 +336,17 @@ const strings = {
     ja: "よくある質問",
   },
   "What is ato de yomu?": {
-    ja: "ato de yomu（あとで読む）とは？",
+    ja: "あとで読むとは？",
   },
   "ato de yomu is a read-later / reading list app for saving web pages you want to come back to. It tracks unread and read pages, supports public profiles with RSS, and offers an API — a simple alternative to apps like Readwise Reader, Pocket, and Instapaper.":
     {
-      ja: "ato de yomu は、あとで読みたいウェブページを保存しておけるリーディングリストアプリです。未読・既読の管理、RSS対応の公開プロフィール、APIを備えた、Readwise Reader や Pocket、Instapaper の代替として使えるシンプルな選択肢です。",
+      ja: "あとで読むは、あとで読みたいウェブページを保存しておけるリーディングリストアプリです。未読・既読の管理、RSS対応の公開プロフィール、APIを備えた、Readwise Reader や Pocket、Instapaper の代替として使えるシンプルな選択肢です。",
     },
   "Is it free?": {
     ja: "無料ですか？",
   },
   "Yes. ato de yomu is free to use for everyone.": {
-    ja: "はい。ato de yomu は誰でも無料で使えます。",
+    ja: "はい。あとで読むは誰でも無料で使えます。",
   },
   "Can I keep my reading list private?": {
     ja: "リーディングリストは非公開にできますか？",
@@ -374,7 +374,7 @@ const strings = {
   },
   "ato de yomu focuses on one thing: a no-frills list of pages to read later, with public/private profiles and RSS built in. It doesn't highlight, summarize, or charge a subscription — it just keeps your list.":
     {
-      ja: "ato de yomu は「あとで読むページのリスト」という機能に絞っています。公開/非公開プロフィールとRSSを標準装備し、ハイライトや要約、サブスクリプション課金はありません。あくまでリストを管理するためのアプリです。",
+      ja: "あとで読むは「あとで読むページのリスト」という機能に絞っています。公開/非公開プロフィールとRSSを標準装備し、ハイライトや要約、サブスクリプション課金はありません。あくまでリストを管理するためのアプリです。",
     },
   "Start reading smarter": {
     ja: "今すぐはじめる",

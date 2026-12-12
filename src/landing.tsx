@@ -97,7 +97,7 @@ export const Landing = ({ locale }: { locale: Locale }) => {
               {title}
             </a>
           </h1>
-          <p class="pronunciation">/ato de jomɯ/</p>
+          {locale !== "ja" && <p class="pronunciation">/ato de jomɯ/</p>}
         </div>
         <p class="lead">{t("The read-it-later app that stays out of your way.", locale)}</p>
         <p class="muted">

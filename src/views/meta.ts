@@ -139,7 +139,7 @@ export const userPageMeta = (
   const ogTitle = `${title} | ${site}`;
   const description =
     locale === "ja"
-      ? `${userName} さんのあとで読むリスト。未読・既読のウェブページを ato de yomu で管理しています。`
+      ? `${userName} さんのあとで読むリスト。未読・既読のウェブページをあとで読むで管理しています。`
       : `${userName}'s reading list on ato de yomu — web pages saved for later, tracked as unread and read.`;
   const ogImageUrl = absoluteUrl(image ?? defaultOgImage(locale));
   const canonicalPath = `/${userName}`;
@@ -148,7 +148,7 @@ export const userPageMeta = (
     description,
     canonical: absoluteUrl(canonicalPath),
     languages: null,
-    rss: isPrivate ? null : { href: absoluteUrl(`${canonicalPath}/rss`), title: `${userName} — ato de yomu RSS` },
+    rss: isPrivate ? null : { href: absoluteUrl(`${canonicalPath}/rss`), title: `${userName} — ${locale === "ja" ? "あとで読む" : "ato de yomu"} RSS` },
     robots: isPrivate ? "noindex, nofollow" : "index, follow",
     googlebot: null,
     og: {

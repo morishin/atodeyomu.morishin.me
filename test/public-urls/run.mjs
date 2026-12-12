@@ -97,7 +97,7 @@ const checkUserMeta = (errors, html, { name, isRead, locale, isPrivate, image })
   const title = locale === "ja" ? `${name}の${isRead ? "既読" : "未読"}` : `${name}'s ${isRead ? "reads" : "unreads"}`;
   const description =
     locale === "ja"
-      ? `${name} さんのあとで読むリスト。未読・既読のウェブページを ato de yomu で管理しています。`
+      ? `${name} さんのあとで読むリスト。未読・既読のウェブページをあとで読むで管理しています。`
       : `${name}'s reading list on ato de yomu — web pages saved for later, tracked as unread and read.`;
   const ogImage = image ?? `${SITE}/${locale === "ja" ? "og-image-ja.png" : "og-image.png"}`;
   check(errors, "<html lang>", htmlLang(html), locale);
@@ -111,7 +111,7 @@ const checkUserMeta = (errors, html, { name, isRead, locale, isPrivate, image })
     errors,
     "RSS alternate",
     links(html, "alternate").filter((l) => l.type === "application/rss+xml").map((l) => [l.href, l.title]),
-    isPrivate ? [] : [[`${SITE}/${name}/rss`, `${name} — ato de yomu RSS`]],
+    isPrivate ? [] : [[`${SITE}/${name}/rss`, `${name} — ${site} RSS`]],
   );
   check(errors, "og:title", meta(html, "og:title"), [`${title} | ${site}`]);
   check(errors, "og:description", meta(html, "og:description"), [description]);
