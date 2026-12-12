@@ -32,16 +32,32 @@
 - `/privacy_policy.html` は正確なパスでのみ 200 を返します（`html_handling: "none"`）。
 - sitemap の並び順は `createdAt`、`id` の順に固定しました。
 
+## CSS の作業（決定 14 に沿って、旧アプリの見た目に寄せる）
+
+- 方針: プレーン CSS とブラウザ標準。ビルド工程と依存は増やさない。足りない部品だけ後から headless な状態機械（Zag.js）を検討する。
+- コミット `9bc9499`（`rebuild/cloudflare` に push 済み、main には入れていない）:
+  - `public/styles/tokens.css` を追加。旧アプリの Park UI preset（neutral の gray と accent、radius sm 基準、duration、easing、shadow）の値を CSS 変数に移した。ダークは `light-dark()` で切り替える。
+  - `public/styles/app.css`: ボタン（高さ、太さ、サブ・アウトライン・ゴーストの各スタイル、focus-visible、disabled）、入力欄の focus、タブ、リスト項目の hover、ヘッダー、カード、トースト、ダイアログ（入場と退場を CSS だけで動かす。`@starting-style` と `transition-behavior: allow-discrete`）を Park に寄せた。
+  - `prefers-reduced-motion` で transition と dialog の動きを止める。
+  - 決定記録（`docs/rebuild/01-decisions.md`）の論点 12 に、合意した組み方を追記。
+  - `CSS_VERSION` を 9 に上げた。
+- 判断: ボタンの既定の大きさを Park の sm（高さ 2.25rem）に変えた。カードの padding を 1.5rem にした。
+- 旧アプリとの主な差（残り）: トーストのアイコン、エラー文字の色（red-11 のまま）、旧の inset 影（dark）、ヘッダーの RSS と「…」ボタンの大きさ、サムネイルの枠色は近似。
+- 検証: `npm run lint` は合格。`npm run test:public-urls` は 15 件中 15 件合格（3001 で確認）。token-api と pageinfo は旧アプリ（3000）が要るため、今回は未実行。
+- 旧アプリの keyframes（fade-in、slide-in、collapse、spin、skeleton-pulse）は Park preset にある。以前の「カスタムの keyframes は無い」という記述は誤り。
+
+## 2026-12-12 の後片付け
+
+- `wrangler.jsonc` の `env.production` と CLAUDE.md の本番手順は、コミット `2c279d2` で反映済み（下の「残る作業」の 2・3 は解消）。
+
 ## 残る作業
 
 1. **Google ログインのリダイレクト URI を追加（あなたの作業）**
    Google Cloud Console の OAuth クライアントに次を追加してください。
    `https://atodeyomu-rebuild.morishin.workers.dev/api/auth/callback/google`
    追加するまで Google ログインは失敗します。
-2. **wrangler.jsonc のコミット（判断待ち）**
-   `env.production` を追加した変更が未コミットです。確認後にコミットします。
-3. **プロジェクトの CLAUDE.md の更新**
-   「deploy しない」と書かれた箇所を、本番の手順（`--env production` を付ける）に直す必要があります。
+2. （解消: `2c279d2`）wrangler.jsonc の `env.production`
+3. （解消: `2c279d2`）CLAUDE.md の本番手順
 4. **アクセス解析**
    Cloudflare Web Analytics のトークンは未設定です。必要なら `CF_WEB_ANALYTICS_TOKEN` を設定します。
 5. **画像の公開方法（決定 8）**
