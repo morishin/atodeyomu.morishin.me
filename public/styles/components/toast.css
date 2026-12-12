@@ -1,0 +1,24 @@
+/* Toast (CSS only: fades out after a few seconds). Layer: components.
+ * Park toast: radius l3, shadow lg, p4, min width xs (20rem), text sm semibold. */
+
+.toast-area { position: fixed; left: 50%; bottom: var(--space-6); transform: translateX(-50%); z-index: 10; pointer-events: none; width: max-content; max-width: calc(100vw - 2 * var(--space-4)); }
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 20rem;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  color: var(--color-solid-fg);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  animation: toast-fade 4s ease-in forwards;
+}
+.toast-icon { flex-shrink: 0; }
+.toast-success { background: var(--color-success-solid); }
+.toast-error { background: var(--color-danger-solid); }
+@keyframes toast-fade {
+  0%, 80% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}

@@ -1,0 +1,52 @@
+/* Button (Park "sm": 2.25rem high, semibold, radius l2) and its variants.
+ * Layer: components. */
+
+/* Park "sm" button: 2.25rem high, semibold, radius l2. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: 0 var(--space-3-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-l2);
+  background: transparent;
+  color: var(--color-text-strong);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: var(--duration-normal);
+  transition-timing-function: var(--ease-default);
+}
+/* icon-only buttons (a lone svg) are square, like Park's IconButton */
+.button:has(> svg:only-child) { width: 2.25rem; padding: 0; }
+.button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.button:disabled { color: var(--color-fg-disabled); background: var(--color-bg-disabled); border-color: transparent; cursor: not-allowed; }
+.button:disabled:hover { color: var(--color-fg-disabled); background: var(--color-bg-disabled); }
+.button-primary { background: var(--color-accent); color: var(--color-accent-fg); }
+.button-primary:hover:not(:disabled) { background: var(--color-accent-emphasized); }
+.button-subtle { background: var(--color-gray-a3); }
+.button-subtle:hover:not(:disabled) { background: var(--color-gray-a4); }
+.button-outline { border-color: var(--color-gray-a7); background: transparent; }
+.button-outline:hover:not(:disabled) { background: var(--color-gray-a2); }
+.button-ghost:hover:not(:disabled) { background: var(--color-gray-a3); }
+.button-outline:disabled { border-color: var(--color-border-disabled); background: transparent; }
+/* a request in flight (htmx adds .htmx-request to the element that sent it) */
+.button.htmx-request, .htmx-request .button { opacity: 0.6; cursor: progress; }
+
+/* Park Button "lg" (landing) */
+.button-large { padding: var(--space-2) var(--space-6); font-size: 1.125rem; }
+/* destructive or confirm-first actions (Park's red color palette) */
+.button-danger { color: var(--color-danger-text); }
+
+/* Labels that swap on narrow screens (wide / narrow variants) */
+.label-narrow { display: none; }
+@media (max-width: 640px) {
+  .label-wide { display: none; }
+  .label-narrow { display: inline; }
+}

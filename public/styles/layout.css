@@ -1,0 +1,23 @@
+/* Layout: the page frame (header, container) and the frames of the list and the tabs.
+ * Layer: layout. */
+
+.site-header {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.site-title {
+  color: var(--color-fg);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.container {
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+.list-region { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.page-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }

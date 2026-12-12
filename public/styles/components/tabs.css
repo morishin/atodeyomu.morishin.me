@@ -1,0 +1,20 @@
+/* Park "line" tabs: semibold labels, 2px accent indicator on the bottom edge. Layer: components. */
+
+.tabs { display: flex; gap: var(--space-4); border-bottom: 1px solid var(--color-border); align-items: center; }
+.tabs .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-0-5) var(--space-2-5);
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--color-fg-muted);
+  font-weight: 600;
+  text-decoration: none;
+  transition-property: color, border-color;
+  transition-duration: var(--duration-normal);
+  transition-timing-function: var(--ease-default);
+}
+.tabs .tab:hover { color: var(--color-fg-muted); }
+.tabs .tab[aria-current="page"] { color: var(--color-fg); border-bottom-color: var(--color-accent); }
+.tabs-end { margin-left: auto; }

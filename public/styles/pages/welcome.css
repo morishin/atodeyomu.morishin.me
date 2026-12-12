@@ -1,0 +1,3 @@
+/* Welcome page (username registration) and its cancel link. Layer: pages. */
+
+.welcome-cancel { margin-top: var(--space-4); }

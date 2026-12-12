@@ -1,0 +1,28 @@
+/* Inputs and simple forms (top, welcome, dev login). Park "md" input: 2.5rem high, 1rem text,
+ * focus = accent border + 1px accent ring. Layer: components (after button.css). */
+
+.form-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.input {
+  flex: 1;
+  min-width: 12em;
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+  font-size: var(--font-size-md);
+  outline: 0;
+  transition-property: box-shadow, border-color;
+  transition-duration: var(--duration-normal);
+  transition-timing-function: var(--ease-default);
+}
+.input:focus { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
+.input:disabled { opacity: 0.4; cursor: not-allowed; }
+.form-row .button, .card form > .button { padding: var(--space-2) var(--space-4); font-size: 1rem; }
+.name-field { display: flex; flex: 1; align-items: center; gap: var(--space-1); min-width: 16em; }
+.name-prefix { color: var(--color-fg-muted); white-space: nowrap; }
+
+.field { display: flex; flex-direction: column; gap: var(--space-1); font-size: 0.875rem; }
+.field .input { font-size: 0.75rem; }

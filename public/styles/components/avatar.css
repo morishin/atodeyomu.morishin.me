@@ -1,0 +1,6 @@
+/* Avatar (profile picture or the initial fallback). Layer: components.
+ * .avatar-large comes after .avatar on purpose: it overrides the size at the same specificity. */
+
+.avatar { width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; object-fit: cover; background: var(--color-surface); }
+.avatar-fallback { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--color-border); color: var(--color-fg); font-weight: 600; }
+.avatar-large { width: 120px; height: 120px; font-size: 2.5rem; }

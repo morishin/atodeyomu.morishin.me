@@ -1,0 +1,34 @@
+/* Landing page (/ and /en, signed out). Layer: pages. */
+
+.landing { display: flex; flex-direction: column; gap: 56px; padding-bottom: var(--space-6); }
+.landing-hero { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; }
+.landing-hero h1 { margin: 0; font-size: 2rem; }
+.landing-hero h1 a { color: inherit; text-decoration: none; }
+.landing-hero p { margin: 0; }
+.pronunciation { color: var(--color-fg-muted); font-size: 0.75rem; }
+.lead { font-size: 1.25rem; font-weight: 500; }
+.landing-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); margin-top: var(--space-2); }
+.landing-actions a.button { text-decoration: none; }
+.landing-example {
+  width: 100%;
+  max-width: 625px;
+  height: auto;
+  margin-top: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  object-fit: contain;
+}
+/* the screenshot itself is a light UI; dim it a little so it does not glare on the dark page */
+@media (prefers-color-scheme: dark) {
+  .landing-example { filter: brightness(0.85); }
+}
+.landing-section { display: flex; flex-direction: column; gap: var(--space-4); }
+.landing-section > h2 { margin: 0; text-align: center; font-size: 1.5rem; }
+.landing-section > p { margin: 0; text-align: center; }
+.feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+@media (max-width: 640px) { .feature-grid { grid-template-columns: 1fr; } }
+.faq-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.feature h3 { margin: 0 0 var(--space-2); font-size: 1.0625rem; }
+.feature p { margin: 0; color: var(--color-fg-muted); font-size: 0.875rem; }
+.landing-cta { align-items: center; }

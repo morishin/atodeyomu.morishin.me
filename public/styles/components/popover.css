@@ -1,0 +1,23 @@
+/* <details> used as a small popover (RSS URLs, header menu) and the menu list inside it.
+ * Layer: components. */
+
+.popover-menu { position: relative; }
+.popover-menu > summary { list-style: none; font-size: 0.75rem; font-weight: 600; }
+.popover-menu > summary::-webkit-details-marker { display: none; }
+.popover-menu .popover {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 5;
+  width: min(28rem, calc(100vw - 2 * var(--space-4)));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-shadow: var(--shadow-lg);
+}
+.popover-menu .popover p { margin: 0; }
+
+.menu-list .button { width: 100%; justify-content: flex-start; padding: var(--space-2) var(--space-3); font-weight: 400; text-decoration: none; }
+.menu-list form { display: block; }
+.menu-list hr { width: 100%; margin: var(--space-1) 0; border: 0; border-top: 1px solid var(--color-border); }
+.menu-list .avatar { width: 20px; height: 20px; font-size: 0.625rem; }
