@@ -10,9 +10,10 @@
   box-sizing: border-box;
 }
 
+/* Park: the page is the canvas, cards / dialogs / inputs are bg (white, or gray.2 in dark). */
 body {
   margin: 0;
-  background: var(--color-bg);
+  background: var(--color-canvas);
   color: var(--color-fg);
   font-family: var(--font-sans);
   line-height: 1.6;
@@ -297,6 +298,10 @@ a {
   border-radius: var(--radius-md);
   background: var(--color-bg);
   object-fit: contain;
+}
+/* the screenshot itself is a light UI; dim it a little so it does not glare on the dark page */
+@media (prefers-color-scheme: dark) {
+  .landing-example { filter: brightness(0.85); }
 }
 .landing-section { display: flex; flex-direction: column; gap: var(--space-4); }
 .landing-section > h2 { margin: 0; text-align: center; font-size: 1.5rem; }
