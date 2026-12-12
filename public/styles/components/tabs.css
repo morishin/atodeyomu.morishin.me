@@ -1,6 +1,7 @@
 /* Park "line" tabs: semibold labels, a 2px accent indicator on the bottom edge over a 1px line, 2.5rem high.
- * The indicator is a pseudo element with a view-transition-name: switching tabs is a page navigation, and the
- * cross-document view transition (@view-transition in app.css) slides it to the new tab. Layer: components. */
+ * The indicator is a pseudo element with a view-transition-name: switching tabs is an htmx swap (hx-get on the
+ * tab links), which htmx runs inside document.startViewTransition, so the underline slides to the new tab.
+ * Layer: components. */
 
 .tabs { display: flex; gap: var(--space-4); border-bottom: 1px solid var(--color-border); align-items: flex-start; }
 .tabs .tab {
@@ -34,7 +35,7 @@
 .tabs-end { margin-left: auto; }
 @media (max-width: 640px) { .tabs-end { margin-right: var(--space-4); } }
 
-/* Only the indicator moves; the page itself switches at once. */
+/* Only the indicator moves; the list itself switches at once. */
 ::view-transition-old(root) { display: none; }
 ::view-transition-new(root) { animation: none; }
 ::view-transition-group(tab-indicator) { animation-duration: var(--duration-normal); animation-timing-function: var(--ease-default); }

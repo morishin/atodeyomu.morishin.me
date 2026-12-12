@@ -201,10 +201,26 @@ const Tabs = ({
   locale: Locale;
 }) => (
   <nav id="tabs" class="tabs" aria-label="Lists">
-    <a href={listHref(userName, false)} class="tab" aria-current={isRead ? undefined : "page"}>
+    <a
+      href={listHref(userName, false)}
+      class="tab"
+      aria-current={isRead ? undefined : "page"}
+      hx-get={listHref(userName, false)}
+      hx-target="#list-region"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+    >
       {t("Unread", locale)} <span class="badge">{counts.unread}</span>
     </a>
-    <a href={listHref(userName, true)} class="tab" aria-current={isRead ? "page" : undefined}>
+    <a
+      href={listHref(userName, true)}
+      class="tab"
+      aria-current={isRead ? "page" : undefined}
+      hx-get={listHref(userName, true)}
+      hx-target="#list-region"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+    >
       {t("Read", locale)} <span class="badge">{counts.read}</span>
     </a>
     {isMine && !isRead && counts.unread > 0 ? (
@@ -492,6 +508,28 @@ userPage.get("/:userName", async (c) => {
   // Old: the Read tab is selected only by read=1 exactly.
   const isRead = c.req.query("read") === "1";
   const { counts, pages } = await renderRegion(c, { userId: owner.id, userName: owner.name, isMine, isRead }, null);
+  // The response differs by HX-Request (tab switch = fragment, else full page): keep caches apart.
+  c.header("Vary", "HX-Request, HX-History-Restore-Request");
+  // Tab switch (htmx, so the swap runs in a same-document view transition): only the list region.
+  // A history restore (back / forward) asks for the whole page.
+  if (isHtmx(c) && c.req.header("HX-History-Restore-Request") !== "true") {
+    // htmx sets document.title from a <title> in the response.
+    const title = userPageMeta(locale, { userName: owner.name, isRead, isPrivate: owner.private, image: owner.image }).title;
+    return c.html(
+      <>
+        <title>{title}</title>
+        <ListRegion
+          userName={owner.name}
+          isMine={isMine}
+          canCopy={Boolean(c.var.user) && !isMine}
+          isRead={isRead}
+          counts={counts}
+          pages={pages}
+          locale={locale}
+        />
+      </>,
+    );
+  }
   const toast: Toast | null =
     c.req.query("newPageAdded") === "1" ? { type: "success", message: t("Added to your unread", locale) } : null;
   return renderPage(c, {
