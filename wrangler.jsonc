@@ -41,8 +41,10 @@
       "name": "atodeyomu-rebuild",
       "workers_dev": true,
       "preview_urls": false,
+      // Production domain (Custom Domain: Cloudflare creates the DNS record and certificate).
+      "routes": [{ "pattern": "atodeyomu.morishin.me", "custom_domain": true }],
       "vars": {
-        "BETTER_AUTH_URL": "https://atodeyomu-rebuild.morishin.workers.dev"
+        "BETTER_AUTH_URL": "https://atodeyomu.morishin.me"
       },
       "d1_databases": [
         {
