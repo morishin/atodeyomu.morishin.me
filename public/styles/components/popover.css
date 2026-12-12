@@ -25,9 +25,26 @@
   }
 }
 
-/* Park menu open motion: fadeIn 250ms ease-out (opacity + 4px slide down). No close animation (the old
- * fadeOut 200ms): a popover closes at once. */
-.menu-popover:popover-open { display: flex; flex-direction: column; animation: menu-fade-in 250ms ease-out; }
+/* Park menu motion: fade + 4px slide, 200ms ease-out, for both open and close (the old fadeIn / fadeOut).
+ * Closing keeps the popover rendered for the transition: `display` and `overlay` are transitioned with
+ * allow-discrete (the top layer is held until the end), and the not-open state is the faded-out one. */
+.menu-popover { flex-direction: column; }
+.menu-popover:popover-open { display: flex; }
+@supports (transition-behavior: allow-discrete) {
+  .menu-popover {
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 200ms ease-out, transform 200ms ease-out, display 200ms allow-discrete, overlay 200ms allow-discrete;
+  }
+  .menu-popover:popover-open { opacity: 1; transform: none; }
+  @starting-style {
+    .menu-popover:popover-open { opacity: 0; transform: translateY(-4px); }
+  }
+}
+/* Without allow-discrete support: the open fade only, and a close is immediate. */
+@supports not (transition-behavior: allow-discrete) {
+  .menu-popover:popover-open { animation: menu-fade-in 200ms ease-out; }
+}
 @keyframes menu-fade-in {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: none; }
