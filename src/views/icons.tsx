@@ -42,3 +42,4 @@ export const RefreshCcwIcon = icon("refresh-ccw");
 export const ArrowRightIcon = icon("arrow-right");
 export const CircleCheckIcon = icon("circle-check");
 export const CircleXIcon = icon("circle-x");
+export const LibraryBigIcon = icon("library-big");

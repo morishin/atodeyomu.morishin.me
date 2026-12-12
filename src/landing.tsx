@@ -1,10 +1,10 @@
 // Landing page for signed-out visitors on `/` (locale from Accept-Language) and `/en` (English).
 // Old src/app/LandingContent.tsx on main: same texts, sections and JSON-LD (SoftwareApplication +
-// FAQPage). Icons are left out. "Get Started" posts to /login (old: a link to next-auth's
+// FAQPage). Only the heading icon is kept (the Feature icons are left out). "Get Started" posts to /login (old: a link to next-auth's
 // /api/auth/signin page).
 import type { Locale } from "./i18n";
 import { t } from "./i18n";
-import { ArrowRightIcon } from "./views/icons";
+import { ArrowRightIcon, LibraryBigIcon } from "./views/icons";
 
 const SITE_URL = "https://atodeyomu.morishin.me";
 
@@ -78,8 +78,8 @@ const GetStarted = ({ locale }: { locale: Locale }) => (
   </form>
 );
 
-const Feature = ({ title, body }: { title: string; body: string }) => (
-  <div class="card feature">
+const Feature = ({ title, body, faq }: { title: string; body: string; faq?: boolean }) => (
+  <div class={faq ? "card feature feature-faq" : "card feature"}>
     <h3>{title}</h3>
     <p>{body}</p>
   </div>
@@ -90,10 +90,15 @@ export const Landing = ({ locale }: { locale: Locale }) => {
   return (
     <div class="landing">
       <section class="landing-hero">
-        <h1>
-          <a href="/">{title}</a>
-        </h1>
-        <p class="pronunciation">/ato de jomɯ/</p>
+        <div class="landing-title">
+          <h1>
+            <a href="/">
+              <LibraryBigIcon />
+              {title}
+            </a>
+          </h1>
+          <p class="pronunciation">/ato de jomɯ/</p>
+        </div>
         <p class="lead">{t("The read-it-later app that stays out of your way.", locale)}</p>
         <p class="muted">
           {t("Save web pages in one tap, track what you've read, and share your list—or keep it private.", locale)}
@@ -183,7 +188,7 @@ export const Landing = ({ locale }: { locale: Locale }) => {
         <h2>{t("Frequently asked questions", locale)}</h2>
         <div class="faq-list">
           {faqs(locale).map((item) => (
-            <Feature title={item.q} body={item.a} />
+            <Feature title={item.q} body={item.a} faq />
           ))}
         </div>
       </section>

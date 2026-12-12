@@ -66,8 +66,8 @@
 .copy-button[data-copied] .copy-idle { display: none; }
 .copy-button[data-copied] .copy-done { display: block; color: var(--color-success-text); }
 
-/* Park Button "lg" (landing) */
-.button-large { padding: var(--space-2) var(--space-6); font-size: 1.125rem; }
+/* Park Button "xl" (landing): 3rem high, px 5, gap 2.5, 1rem text, 1.25rem icon */
+.button-large { min-height: 3rem; padding: 0 var(--space-5); gap: 0.625rem; font-size: var(--font-size-md); }
 /* destructive or confirm-first actions (Park's red color palette) */
 .button-danger { color: var(--color-danger-text); }
 

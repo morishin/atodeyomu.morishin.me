@@ -13,7 +13,7 @@ body {
   background: var(--color-canvas);
   color: var(--color-fg);
   font-family: var(--font-sans);
-  line-height: 1.6;
+  line-height: 1.5; /* Park global: html line-height 1.5 */
 }
 
 a {
