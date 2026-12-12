@@ -1,0 +1,67 @@
+// Wrangler config for the ato de yomu rebuild.
+// Top level: local development only (always pass --local to D1 commands).
+// env.production: the workers.dev deployment (always pass --env production).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "atodeyomu-rebuild-local",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "assets": {
+    // public/ keeps the same URL paths as the old Next.js app (/manifest.json, /sw.js, ...)
+    "directory": "public",
+    // Serve files at their exact path only, like Next.js public/: /privacy_policy.html is a 200
+    // (the default "auto-trailing-slash" redirects it to /privacy_policy, and would serve that path
+    // in front of the Worker's /{userName}).
+    "html_handling": "none"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "atodeyomu-local",
+      // Placeholder: only the local (Miniflare) D1 is used. Replace when a real D1 is created.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      // Profile pictures (src/images.ts). Only the local (Miniflare) bucket is used for now.
+      "binding": "IMAGES",
+      "bucket_name": "atodeyomu-rebuild-local-images"
+    }
+  ],
+  // Remote deployment on workers.dev. The top level above stays local-only (wrangler dev --local,
+  // D1 "atodeyomu-local"); every remote command must pass --env production.
+  // Bindings and vars are not inherited by environments, so they are all listed here.
+  // DEV_LOGIN is deliberately absent (vars and secrets): /dev/login must be a 404 in production.
+  // Secrets (wrangler secret put --env production): BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET.
+  "env": {
+    "production": {
+      "name": "atodeyomu-rebuild",
+      "workers_dev": true,
+      "preview_urls": false,
+      // Production domain (Custom Domain: Cloudflare creates the DNS record and certificate).
+      "routes": [{ "pattern": "atodeyomu.morishin.me", "custom_domain": true }],
+      "vars": {
+        "BETTER_AUTH_URL": "https://atodeyomu.morishin.me"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "atodeyomu-rebuild",
+          "database_id": "859fe853-96b3-44b9-9d77-dba15e066955",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "IMAGES",
+          "bucket_name": "atodeyomu-rebuild-images"
+        }
+      ]
+    }
+  }
+  // Optional vars (not set here): IMAGES_PUBLIC_BASE_URL (R2 custom domain for pictures),
+  // CF_WEB_ANALYTICS_TOKEN (Cloudflare Web Analytics site token). See src/env.ts.
+}

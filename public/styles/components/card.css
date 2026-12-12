@@ -1,0 +1,10 @@
+/* Park card: white / gray.2 surface, radius l3, shadow lg, no border. Layer: components. */
+
+.card {
+  padding: var(--space-6);
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+.card h1 { margin-top: 0; }

@@ -1,0 +1,35 @@
+/* User page (the list of one user: header, add form, header menu). Layer: pages. */
+
+/* Old Header: avatar + name, badge + RSS (4px apart), then the "..." button pushed to the right; 10px between
+ * the groups (Panda HStack). On narrow screens the page goes edge to edge and the header, the add form and
+ * the list items carry the 16px inset themselves, so the tab underline can reach the screen edges. */
+.user-header { display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-4); }
+/* Park Text "xl" for the user name: 1.25rem, regular weight */
+.user-header h1 { margin: 0; font-size: var(--font-size-xl); font-weight: 400; line-height: 1.5; }
+.user-identity { display: inline-flex; align-items: center; gap: 10px; min-width: 0; color: inherit; text-decoration: none; }
+.user-identity h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-header-badges { display: flex; align-items: center; gap: var(--space-1); flex: none; }
+.user-menu-button { margin-left: auto; flex: none; }
+@media (max-width: 640px) {
+  .user-page { margin-inline: calc(-1 * var(--space-4)); }
+  .user-header, .add-form { padding-inline: var(--space-4); }
+}
+
+.add-form { display: flex; align-items: center; gap: var(--space-2); }
+@media (min-width: 641px) { .add-form input[type="url"] { font-size: var(--font-size-xl); } }
+.add-form input[type="url"] {
+  flex: 1;
+  min-width: 0;
+  height: 2.5rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+  font-size: 1.125rem;
+  outline: 0;
+}
+.add-form input[type="url"]:focus { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
+/* The Add button looks disabled while the URL field is empty (the field keeps `required`). */
+.add-form:has(input:placeholder-shown) > .button-primary { background: var(--color-bg-disabled); color: var(--color-fg-disabled); pointer-events: none; }

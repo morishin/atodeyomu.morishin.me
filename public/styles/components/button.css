@@ -1,0 +1,85 @@
+/* Button (Park "sm": 2.25rem high, semibold, radius l2) and its variants.
+ * Layer: components. */
+
+/* Park "sm" button: 2.25rem high, semibold, radius l2. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: 0 var(--space-3-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-l2);
+  background: transparent;
+  color: var(--color-text-strong);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: var(--duration-normal);
+  transition-timing-function: var(--ease-default);
+}
+/* icon-only buttons (class button-icon) are square, like Park's IconButton */
+.button-icon { width: 2.25rem; padding: 0; }
+.button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.button:disabled { color: var(--color-fg-disabled); background: var(--color-bg-disabled); border-color: transparent; cursor: not-allowed; }
+.button:disabled:hover { color: var(--color-fg-disabled); background: var(--color-bg-disabled); }
+.button-primary { background: var(--color-accent); color: var(--color-accent-fg); }
+.button-primary:hover:not(:disabled) { background: var(--color-accent-emphasized); }
+.button-subtle { background: var(--color-gray-a3); }
+.button-subtle:hover:not(:disabled) { background: var(--color-gray-a4); }
+.button-outline { border-color: var(--color-gray-a7); background: transparent; }
+.button-outline:hover:not(:disabled) { background: var(--color-gray-a2); }
+.button-ghost:hover:not(:disabled) { background: var(--color-gray-a3); }
+.button-outline:disabled { border-color: var(--color-border-disabled); background: transparent; }
+/* Icons inside buttons: Park "sm" 1.25rem. */
+.button .icon { width: 1.25rem; height: 1.25rem; }
+/* Park sizes used by the list page: xs = 2rem high, px 3, 0.75rem text, 1rem icons (an icon-only xs button is 40x32);
+ * md = 2.5rem high, px 4, 0.875rem text, 1.25rem icons. */
+.button-xs { border-width: 0; min-height: 2rem; padding: 0 var(--space-3); font-size: var(--font-size-xs); gap: var(--space-2); }
+.button-xs .icon { width: 1rem; height: 1rem; }
+.button-md { border-width: 0; min-height: 2.5rem; padding: 0 var(--space-4); font-size: var(--font-size-sm); gap: var(--space-2); }
+.button-md .icon { width: 1.25rem; height: 1.25rem; }
+.icon-success { color: var(--color-success-text); }
+
+/* A request in flight (htmx adds .htmx-request to the element that sent it: the <form> for hx-post
+ * forms, the button itself for hx-get): like Park's Button `loading`, the label is hidden (the button
+ * keeps its size) and a spinner is shown on top. */
+.button.htmx-request, form.htmx-request .button { position: relative; color: transparent; cursor: progress; pointer-events: none; }
+.button.htmx-request > *, form.htmx-request .button > * { visibility: hidden; }
+.button.htmx-request::after, form.htmx-request .button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1rem;
+  height: 1rem;
+  margin: -0.5rem 0 0 -0.5rem;
+  border: 2px solid var(--color-spinner, var(--color-fg));
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: button-spin 0.8s linear infinite;
+}
+.button-primary.htmx-request::after, form.htmx-request .button-primary::after { border-color: var(--color-accent-fg); border-top-color: transparent; }
+@keyframes button-spin { to { transform: rotate(360deg); } }
+
+/* Copy button (CopyButton in src/views/ui.tsx): the copy icon turns into a check while data-copied is set. */
+.copy-button .copy-done { display: none; }
+.copy-button[data-copied] .copy-idle { display: none; }
+.copy-button[data-copied] .copy-done { display: block; color: var(--color-success-text); }
+
+/* Park Button "xl" (landing): 3rem high, px 5, gap 2.5, 1rem text, 1.25rem icon */
+.button-large { min-height: 3rem; padding: 0 var(--space-5); gap: 0.625rem; font-size: var(--font-size-md); }
+/* destructive or confirm-first actions (Park's red color palette) */
+.button-danger { color: var(--color-danger-text); }
+
+/* Labels that swap on narrow screens (wide / narrow variants) */
+.label-narrow { display: none; }
+@media (max-width: 640px) {
+  .label-wide { display: none; }
+  .label-narrow { display: inline; }
+}

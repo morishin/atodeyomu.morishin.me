@@ -1,0 +1,235 @@
+{
+  "T1": {
+    "add": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/basic\",\n  \"title\": \"Basic page\",\n  \"description\": \"A basic description\",\n  \"image\": \"{base}/images/og.png\",\n  \"createdAt\": \"<iso>\"\n}"
+    }
+  },
+  "T2": {
+    "first": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/og-only\",\n  \"title\": \"Only OG title\",\n  \"description\": \"Only OG description\",\n  \"image\": \"https://cdn.example.test/a.png\",\n  \"createdAt\": \"<iso>\"\n}"
+    },
+    "again": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/og-only\",\n  \"title\": \"Only OG title\",\n  \"description\": \"Only OG description\",\n  \"image\": \"https://cdn.example.test/a.png\",\n  \"createdAt\": \"<iso>\"\n}"
+    }
+  },
+  "T3": {
+    "relative": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/redirect-relative/c?x=1\",\n  \"title\": \"\",\n  \"description\": \"\",\n  \"image\": null,\n  \"createdAt\": \"<iso>\"\n}"
+    },
+    "cookies": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/cookie/final?h1=&h2=a%3D1%3B+Path%3D%2F%3B+HttpOnly&h3=b%3D2%3B+Path%3D%2Fcookie%3B+c%3D3%3B+Max-Age%3D60&h4=\",\n  \"title\": \"cookie final\",\n  \"description\": \"d=4\",\n  \"image\": null,\n  \"createdAt\": \"<iso>\"\n}"
+    }
+  },
+  "T4": {
+    "wrong": {
+      "status": 401,
+      "contentType": null,
+      "text": ""
+    },
+    "missing": {
+      "status": 401,
+      "contentType": null,
+      "text": ""
+    },
+    "empty": {
+      "status": 401,
+      "contentType": null,
+      "text": ""
+    },
+    "otherUsers": {
+      "status": 401,
+      "contentType": null,
+      "text": ""
+    },
+    "doubled": {
+      "status": 401,
+      "contentType": null,
+      "text": ""
+    }
+  },
+  "T5": {
+    "bare": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/shortcut-icon\",\n  \"title\": \"Shortcut\",\n  \"description\": \"\",\n  \"image\": null,\n  \"createdAt\": \"<iso>\"\n}"
+    },
+    "prefixed": {
+      "status": 401,
+      "contentType": null,
+      "text": ""
+    }
+  },
+  "T6": {
+    "withToken": {
+      "status": 404,
+      "contentType": null,
+      "text": ""
+    },
+    "noAuth": {
+      "status": 404,
+      "contentType": null,
+      "text": ""
+    }
+  },
+  "T7": {
+    "refused": {
+      "status": 500,
+      "contentType": "text/plain; charset=utf-8",
+      "text": "Failed to fetch the page"
+    },
+    "emptyBody": {
+      "status": 500,
+      "contentType": "text/plain; charset=utf-8",
+      "text": "Failed to fetch the page"
+    },
+    "loop": {
+      "status": 500,
+      "contentType": "text/plain; charset=utf-8",
+      "text": "Failed to fetch the page"
+    },
+    "noLocation": {
+      "status": 500,
+      "contentType": "text/plain; charset=utf-8",
+      "text": "Failed to fetch the page"
+    },
+    "notUrl": {
+      "status": 500,
+      "contentType": "text/plain; charset=utf-8",
+      "text": "Failed to fetch the page"
+    }
+  },
+  "T8": {
+    "entities": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/entities-attr\",\n  \"title\": \"Entities in attributes\",\n  \"description\": \"Tom & Jerry \\\"quoted\\\" 'single' <tag> © 2026  nbsp &notit; &amp=raw &ampx ああ &unknown; � �\",\n  \"image\": \"{base}/img?a=1&b=2&copy=3&c=N\",\n  \"createdAt\": \"<iso>\"\n}"
+    },
+    "dataIcon": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/data-icon\",\n  \"title\": \"Data icon\",\n  \"description\": \"\",\n  \"image\": \"data:,\",\n  \"createdAt\": \"<iso>\"\n}"
+    },
+    "noTitle": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/no-title\",\n  \"title\": \"\",\n  \"description\": \"\",\n  \"image\": null,\n  \"createdAt\": \"<iso>\"\n}"
+    }
+  },
+  "T9": {
+    "add": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/basic\",\n  \"title\": \"Basic page\",\n  \"description\": \"A basic description\",\n  \"image\": \"{base}/images/og.png\",\n  \"createdAt\": \"<iso>\"\n}"
+    }
+  },
+  "T10": {
+    "lower": {
+      "status": 401,
+      "contentType": null,
+      "text": ""
+    },
+    "upper": {
+      "status": 401,
+      "contentType": null,
+      "text": ""
+    }
+  },
+  "T11": {
+    "add": {
+      "status": 404,
+      "contentType": null,
+      "text": ""
+    }
+  },
+  "T12": {
+    "notFound": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/status-404\",\n  \"title\": \"Not Found Page\",\n  \"description\": \"\",\n  \"image\": null,\n  \"createdAt\": \"<iso>\"\n}"
+    },
+    "serverError": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/status-500\",\n  \"title\": \"Server Error Page\",\n  \"description\": \"\",\n  \"image\": null,\n  \"createdAt\": \"<iso>\"\n}"
+    },
+    "viaRedirect": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/status-404\",\n  \"title\": \"Not Found Page\",\n  \"description\": \"\",\n  \"image\": null,\n  \"createdAt\": \"<iso>\"\n}"
+    }
+  },
+  "T13": {
+    "direct": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/multi-title#section-1\",\n  \"title\": \"First\",\n  \"description\": \"\",\n  \"image\": null,\n  \"createdAt\": \"<iso>\"\n}"
+    },
+    "viaRedirect": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/basic#frag\",\n  \"title\": \"Basic page\",\n  \"description\": \"A basic description\",\n  \"image\": \"{base}/images/og.png\",\n  \"createdAt\": \"<iso>\"\n}"
+    }
+  },
+  "C-12": {
+    "invalidJson": {
+      "status": 500,
+      "contentType": null,
+      "text": ""
+    },
+    "emptyBody": {
+      "status": 500,
+      "contentType": null,
+      "text": ""
+    },
+    "nullBody": {
+      "status": 500,
+      "contentType": "text/plain; charset=utf-8",
+      "text": "Failed to fetch the page"
+    },
+    "numberBody": {
+      "status": 500,
+      "contentType": "text/plain; charset=utf-8",
+      "text": "Failed to fetch the page"
+    },
+    "noUrl": {
+      "status": 500,
+      "contentType": "text/plain; charset=utf-8",
+      "text": "Failed to fetch the page"
+    },
+    "numberUrl": {
+      "status": 500,
+      "contentType": "text/plain; charset=utf-8",
+      "text": "Failed to fetch the page"
+    },
+    "nullUrl": {
+      "status": 500,
+      "contentType": "text/plain; charset=utf-8",
+      "text": "Failed to fetch the page"
+    },
+    "noContentType": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/meta-uppercase\",\n  \"title\": \"Upper\",\n  \"description\": \"og desc\",\n  \"image\": null,\n  \"createdAt\": \"<iso>\"\n}"
+    },
+    "textPlain": {
+      "status": 201,
+      "contentType": "application/json",
+      "text": "{\n  \"id\": \"<id>\",\n  \"url\": \"{base}/uppercase-tags\",\n  \"title\": \"Upper tags\",\n  \"description\": \"upper tag desc\",\n  \"image\": \"{base}/U.png\",\n  \"createdAt\": \"<iso>\"\n}"
+    },
+    "form": {
+      "status": 500,
+      "contentType": null,
+      "text": ""
+    }
+  }
+}

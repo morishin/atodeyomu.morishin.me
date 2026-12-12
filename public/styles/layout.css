@@ -1,0 +1,12 @@
+/* Layout: the page frame (header, container) and the frames of the list and the tabs.
+ * Layer: layout. */
+
+.container {
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+.list-region { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.page-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }

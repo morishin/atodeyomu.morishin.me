@@ -1,55 +1,37 @@
 {
   "name": "atodeyomu",
   "private": true,
-  "scripts": {
-    "prepare": "panda codegen",
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "tsc && next lint",
-    "prisma": "prisma",
-    "postinstall": "prisma generate"
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
+  "scripts": {
+    "dev": "wrangler dev --local --port 3000",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply atodeyomu-local --local",
+    "db:migrations:list:local": "wrangler d1 migrations list atodeyomu-local --local",
+    "db:tables:local": "wrangler d1 execute atodeyomu-local --local --command \"SELECT name FROM sqlite_master WHERE type='table' ORDER BY name\"",
+    "vendor:htmx": "cp node_modules/htmx.org/dist/htmx.min.js public/vendor/htmx-4.0.2.min.js",
+    "test:pageinfo:server": "node test/pageinfo/server.mjs",
+    "test:pageinfo": "node test/pageinfo/compare.mjs",
+    "test:pageinfo:golden": "node test/pageinfo/golden-happydom.mjs",
+    "test:token-api": "node test/token-api/run.mjs --target new",
+    "test:public-urls": "node test/public-urls/run.mjs",
+    "test:public-urls:golden": "node test/public-urls/golden.mjs"
   },
   "dependencies": {
-    "@ark-ui/react": "^3.7.0",
-    "@next-auth/prisma-adapter": "^1.0.7",
-    "@next/bundle-analyzer": "^15.5.15",
-    "@paralleldrive/cuid2": "^2.2.2",
-    "@prisma/client": "^6.1.0",
-    "@vercel/analytics": "^1.3.1",
-    "@vercel/blob": "^0.27.0",
-    "@vercel/speed-insights": "^1.1.0",
-    "babel-plugin-react-compiler": "^19.0.0-beta-201e55d-20241215",
-    "happy-dom": "^15.0.0",
-    "lucide-react": "^0.427.0",
-    "next": "15.5.15",
-    "next-auth": "4.24.14",
-    "react": "19.0.0",
-    "react-dom": "19.0.0",
-    "rss": "^1.2.2",
-    "swr": "^2.2.5"
+    "better-auth": "1.7.30",
+    "drizzle-orm": "0.45.4",
+    "entities": "4.5.0",
+    "hono": "5.0.1"
   },
   "devDependencies": {
-    "@pandacss/dev": "^0.45.1",
-    "@park-ui/cli": "^0.9.0",
-    "@park-ui/panda-preset": "^0.42.0",
-    "@types/node": "^22",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@types/rss": "^0.0.32",
-    "@typescript-eslint/eslint-plugin": "^8.18.1",
-    "eslint": "^9.17.0",
-    "eslint-config-next": "15.5.15",
-    "eslint-plugin-import": "^2.31.0",
-    "eslint-plugin-unused-imports": "^4.1.4",
-    "prisma": "^6.1.0",
-    "tsx": "^4.16.2",
-    "typescript": "^5"
-  },
-  "volta": {
-    "node": "22.12.0"
+    "@cloudflare/workers-types": "5.20261209.1",
+    "drizzle-kit": "0.31.11",
+    "htmx.org": "4.0.2",
+    "typescript": "7.0.2",
+    "wrangler": "4.173.1"
   }
 }
