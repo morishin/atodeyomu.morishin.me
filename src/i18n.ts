@@ -390,6 +390,12 @@ const strings = {
   "This name is not available.": {
     ja: "このユーザー名は使えません。",
   },
+  "Added {{date}}": {
+    ja: "追加 {{date}}",
+  },
+  "Read {{date}}": {
+    ja: "既読 {{date}}",
+  },
 } satisfies Record<string, { ja?: string }>;
 
 export type StringKey = keyof typeof strings;
@@ -400,3 +406,12 @@ export const t = (key: StringKey, locale: Locale, vars?: Record<string, string>)
   if (vars) for (const [name, value] of Object.entries(vars)) text = text.split(`{{${name}}}`).join(value);
   return text;
 };
+
+// Dates on list items: Asia/Tokyo, ja "2026/12/13", en "Dec 13, 2026".
+export const formatDate = (date: Date, locale: Locale): string =>
+  new Intl.DateTimeFormat(locale === "ja" ? "ja-JP" : "en-US", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: locale === "ja" ? "2-digit" : "short",
+    day: locale === "ja" ? "2-digit" : "numeric",
+  }).format(date);

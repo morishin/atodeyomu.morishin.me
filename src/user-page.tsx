@@ -26,7 +26,7 @@ import { createDb } from "./auth";
 import type { AppEnv } from "./env";
 import { RSS_CONTENT_TYPE, buildRss, feedItems } from "./feeds";
 import type { Locale } from "./i18n";
-import { t } from "./i18n";
+import { formatDate, t } from "./i18n";
 import {
   PAGE_SIZE,
   addPage,
@@ -146,6 +146,10 @@ const PageItem = ({
               {host}
             </span>
           ) : null}
+          <span class="page-dates">
+            <span>{t("Added {{date}}", locale, { date: formatDate(page.createdAt, locale) })}</span>
+            {page.readAt ? <span>{t("Read {{date}}", locale, { date: formatDate(page.readAt, locale) })}</span> : null}
+          </span>
           {page.description ? <span class="page-description">{page.description}</span> : null}
         </span>
       </a>
