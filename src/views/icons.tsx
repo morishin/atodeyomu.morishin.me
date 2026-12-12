@@ -43,3 +43,7 @@ export const ArrowRightIcon = icon("arrow-right");
 export const CircleCheckIcon = icon("circle-check");
 export const CircleXIcon = icon("circle-x");
 export const LibraryBigIcon = icon("library-big");
+export const BookOpenCheckIcon = icon("book-open-check");
+export const ShareIcon = icon("share");
+export const KeyRoundIcon = icon("key-round");
+export const GiftIcon = icon("gift");

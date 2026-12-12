@@ -1,10 +1,21 @@
 // Landing page for signed-out visitors on `/` (locale from Accept-Language) and `/en` (English).
 // Old src/app/LandingContent.tsx on main: same texts, sections and JSON-LD (SoftwareApplication +
-// FAQPage). Only the heading icon is kept (the Feature icons are left out). "Get Started" posts to /login (old: a link to next-auth's
+// FAQPage). "Get Started" posts to /login (old: a link to next-auth's
 // /api/auth/signin page).
 import type { Locale } from "./i18n";
 import { t } from "./i18n";
-import { ArrowRightIcon, LibraryBigIcon } from "./views/icons";
+import type { FC } from "hono/jsx";
+import {
+  ArrowRightIcon,
+  BookOpenCheckIcon,
+  GiftIcon,
+  GlobeIcon,
+  KeyRoundIcon,
+  LibraryBigIcon,
+  LockIcon,
+  RssIcon,
+  ShareIcon,
+} from "./views/icons";
 
 const SITE_URL = "https://atodeyomu.morishin.me";
 
@@ -78,8 +89,9 @@ const GetStarted = ({ locale }: { locale: Locale }) => (
   </form>
 );
 
-const Feature = ({ title, body, faq }: { title: string; body: string; faq?: boolean }) => (
+const Feature = ({ title, body, faq, Icon }: { title: string; body: string; faq?: boolean; Icon?: FC<{ class?: string }> }) => (
   <div class={faq ? "card feature feature-faq" : "card feature"}>
+    {Icon && <Icon class="feature-icon" />}
     <h3>{title}</h3>
     <p>{body}</p>
   </div>
@@ -117,6 +129,7 @@ export const Landing = ({ locale }: { locale: Locale }) => {
         <p class="muted">{t("A simple, fast reading list app that respects your time.", locale)}</p>
         <div class="feature-grid">
           <Feature
+            Icon={BookOpenCheckIcon}
             title={t("Unread / Read tracking", locale)}
             body={t(
               "A clear inbox of unread pages and a searchable history of what you've finished. Mark all as read when you declare reading bankruptcy.",
@@ -124,6 +137,7 @@ export const Landing = ({ locale }: { locale: Locale }) => {
             )}
           />
           <Feature
+            Icon={ShareIcon}
             title={t("Save from anywhere", locale)}
             body={t(
               "PWA share target, iOS Shortcuts, Chrome Extension, Alfred Workflow, or plain cURL — add pages the way that fits your workflow.",
@@ -131,6 +145,7 @@ export const Landing = ({ locale }: { locale: Locale }) => {
             )}
           />
           <Feature
+            Icon={LockIcon}
             title={t("Public or private lists", locale)}
             body={t(
               "Share your reading list as a public profile, or flip one switch to make everything private. Each page can also be set public or private individually.",
@@ -138,6 +153,7 @@ export const Landing = ({ locale }: { locale: Locale }) => {
             )}
           />
           <Feature
+            Icon={RssIcon}
             title={t("RSS for public lists", locale)}
             body={t(
               "Every public list has an RSS feed, so friends can follow what you're reading from their favorite reader.",
@@ -145,6 +161,7 @@ export const Landing = ({ locale }: { locale: Locale }) => {
             )}
           />
           <Feature
+            Icon={KeyRoundIcon}
             title={t("API & Personal Access Token", locale)}
             body={t(
               "Automate adding pages from your own scripts, Shortcuts, or custom tools with a personal access token.",
@@ -152,6 +169,7 @@ export const Landing = ({ locale }: { locale: Locale }) => {
             )}
           />
           <Feature
+            Icon={GiftIcon}
             title={t("Free and open", locale)}
             body={t("ato de yomu is free to use. No ads, no tracking pixels, no upsell.", locale)}
           />
@@ -163,6 +181,7 @@ export const Landing = ({ locale }: { locale: Locale }) => {
         <p class="muted">{t("Use whichever method fits your device.", locale)}</p>
         <div class="feature-grid">
           <Feature
+            Icon={GlobeIcon}
             title={t("iPhone / iPad", locale)}
             body={t(
               "Install as a PWA from Safari and use Web Share, or install the iOS Shortcut for one-tap saving from the share sheet.",
@@ -170,14 +189,17 @@ export const Landing = ({ locale }: { locale: Locale }) => {
             )}
           />
           <Feature
+            Icon={GlobeIcon}
             title={t("Android", locale)}
             body={t("Install as a PWA from Chrome and share pages directly from the share menu.", locale)}
           />
           <Feature
+            Icon={GlobeIcon}
             title={t("Desktop browser", locale)}
             body={t("Install the Chrome Extension to save the current tab with one click.", locale)}
           />
           <Feature
+            Icon={GlobeIcon}
             title={t("Alfred / CLI", locale)}
             body={t("Use the Alfred Workflow or any script that can POST to the REST API.", locale)}
           />
