@@ -1,4 +1,4 @@
-// <head> metadata, ported from the old Next.js metadata (docs/rebuild/00-inventory.md 6.2-6.5).
+// <head> metadata, ported from the old Next.js metadata.
 //
 // The old app declared metadata in the root layout and overrode it per page. Next.js merges the two
 // per top-level key: a page's `alternates`, `openGraph`, `twitter` or `robots` replaces the layout's

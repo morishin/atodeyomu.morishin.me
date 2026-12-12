@@ -4,7 +4,7 @@
 //   using the same column types its Drizzle generator emits for SQLite.
 // - `page` is the old Prisma `Page` model.
 // - Dates are INTEGER epoch milliseconds (`timestamp_ms`), booleans are INTEGER 0/1.
-// Differences from the old Prisma schema are listed in docs/rebuild/04-schema-notes.md.
+// Differences from the old Prisma schema are not tracked here (the planning docs were removed; see git history).
 import { sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 

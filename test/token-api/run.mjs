@@ -1,5 +1,4 @@
-// Contract test for the token API: POST /api/users/:userName/pages (T1-T13 in
-// docs/rebuild/03-roadmap.md, C-01-C-15 in docs/rebuild/02-migration-plan.md).
+// Contract test for the token API: POST /api/users/:userName/pages (T1-T13, C-01-C-15).
 //
 // Each case is checked twice:
 // 1. against the written contract (status, body, Content-Type, fields), and

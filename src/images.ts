@@ -1,5 +1,5 @@
 // Profile pictures on R2 (decision 6). Old app: Vercel Blob, `put(name, file, { access: "public" })`,
-// and User.image = the blob's public URL (docs/rebuild/00-inventory.md 2.2, 2.3, 3.6).
+// and User.image = the blob's public URL.
 //
 // - Object key: `{userName}-{epochMs}.{ext}` like the old blob name. The username is reduced to
 //   [A-Za-z0-9_-] (auto-generated names can contain "." etc.), and the extension comes from the

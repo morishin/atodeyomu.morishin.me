@@ -1,7 +1,6 @@
-// Contract test for the public URLs (T21-T32 in docs/rebuild/03-roadmap.md 6.2, C-41-C-51 in
-// docs/rebuild/02-migration-plan.md), plus the rebuild's reserved usernames and CSRF checks (W1-W3).
+// Contract test for the public URLs (T21-T32, C-41-C-51), plus the rebuild's reserved usernames and CSRF checks (W1-W3).
 //
-// - Expectations are the old app's behavior from its source (docs/rebuild/00-inventory.md 6.1-6.8).
+// - Expectations are the old app's behavior from its source.
 // - RSS, robots.txt and sitemap.xml are also compared byte for byte (after replacing the origin and
 //   the build time) with test/public-urls/golden.json, produced by golden.mjs from the old app's
 //   `rss` package and Next.js serializers.

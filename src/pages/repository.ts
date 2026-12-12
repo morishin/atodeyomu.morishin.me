@@ -1,5 +1,5 @@
 // Page queries shared by the HTML pages, the JSON list API and the add paths (web form, Share Target,
-// and the token API in P5). docs/rebuild/00-inventory.md ch. 3 and 10.
+// and the token API in P5).
 import { and, count, desc, eq, isNotNull, isNull, lt, or } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 

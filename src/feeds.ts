@@ -1,5 +1,4 @@
-// RSS, robots.txt and sitemap.xml, byte-compatible with the old app's output
-// (docs/rebuild/00-inventory.md 6.6-6.8):
+// RSS, robots.txt and sitemap.xml, byte-compatible with the old app's output:
 // - RSS: the `rss` npm package 1.2.2 (+ `xml` 1.0.1) with `feed.xml({ indent: true })`.
 // - robots.txt / sitemap.xml: Next.js 15.5 resolveRobots / resolveSitemap.
 // test/public-urls checks the output against golden files produced with those packages.

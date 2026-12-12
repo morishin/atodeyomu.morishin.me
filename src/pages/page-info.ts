@@ -1,5 +1,5 @@
 // Fetch a web page and extract title / description / image (port of the old src/lib/PageInfo.ts
-// on main, which used happy-dom; here the HTML is parsed with HTMLRewriter). docs/rebuild/00-inventory.md ch. 7.
+// on main, which used happy-dom; here the HTML is parsed with HTMLRewriter).
 //
 // Fetching (same as the old code):
 // - redirect: "manual", followed by hand up to 20 requests in total. Location is resolved against the
@@ -9,7 +9,7 @@
 // - The final non-3xx response is used whatever its status (a 404 page's title is saved). An empty body
 //   is a failure. The body is decoded as UTF-8 regardless of charset (old: `res.text()`).
 // - No timeout, size limit or URL / private-address checks: none in the old code, and decision 7
-//   (docs/rebuild/01-decisions.md) is not to add them during the migration.
+//   is not to add them during the migration.
 // - The saved URL is the final URL after redirects (fragment kept as given).
 //
 // Extraction (matches what happy-dom 15 does with `document.write(html)`; checked by test/pageinfo):

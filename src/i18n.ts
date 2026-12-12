@@ -1,4 +1,4 @@
-// i18n: two locales, "ja" and "en" (the old app's "default"). docs/rebuild/00-inventory.md 6.1, 11.2.
+// i18n: two locales, "ja" and "en" (the old app's "default").
 //
 // - Translations are the old src/lib/i18n/strings.ts (main) as is: a flat object keyed by the English
 //   string, with the Japanese text as `ja`. `t(key, "en")` returns the key; a key without `ja`
