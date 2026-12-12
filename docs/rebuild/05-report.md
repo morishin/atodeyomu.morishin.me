@@ -45,10 +45,18 @@
 - 旧アプリとの主な差（残り）: トーストのアイコン、エラー文字の色（red-11 のまま）、旧の inset 影（dark）、ヘッダーの RSS と「…」ボタンの大きさ、サムネイルの枠色は近似。
 - 検証: `npm run lint` は合格。`npm run test:public-urls` は 15 件中 15 件合格（3001 で確認）。token-api と pageinfo は旧アプリ（3000）が要るため、今回は未実行。
 - 旧アプリの keyframes（fade-in、slide-in、collapse、spin、skeleton-pulse）は Park preset にある。以前の「カスタムの keyframes は無い」という記述は誤り。
+- 追加のコミット（すべて `rebuild/cloudflare`、push 済み）:
+  - `0865d68` ダークモードのコントラスト: body の背景を canvas（ダーク #111）にして、カードやダイアログと区別。ランディングの例画像はダーク時だけ明るさを下げた。ランディングとユーザーページのテキストは、ダークで計算上すべて 4.5:1 以上（ライトは目視のみ）。
+  - `e2e3153` トーストにアイコン（成功は CircleCheck、失敗は CircleX 相当）。インライン SVG で、`aria-hidden`。文言は変えていない。
+  - `1179ac4` app.css の分割: エントリは `@import` と `@layer` の順序だけ。`tokens` / `base` / `layout` / `components/`（10 ファイル）/ `pages/`（3 ファイル）。代表 3 画面をライトとダークの 6 状態で、計算済みスタイルのハッシュを分割前と比べて一致。
+- キャッシュ: `@import` 先のファイルは `app.css?v=` では分かれないので、各 `@import` の URL に `?v=12` を付けた。CSS を変えるときは、`src/views/renderer.tsx` の `CSS_VERSION` と `app.css` 内の `?v=` の両方を上げる。
+- 残りの差: ランディングのヒーローのロゴアイコンと機能カードの 1px 枠は省いたまま（アイコンは省く方針）。ヘッダーの RSS と「…」ボタンの大きさ、サムネイルの枠色は近似。「ユーザー名を保存」の赤は意図どおり（確認を伴う操作）。
+- 検証（最終）: `npm run lint` 合格。`npm run test:public-urls`（3001 起動中）15 件中 15 件合格。token-api と pageinfo は旧アプリ（3000）が要るため未実行。
 
 ## 2026-12-12 の後片付け
 
 - `wrangler.jsonc` の `env.production` と CLAUDE.md の本番手順は、コミット `2c279d2` で反映済み（下の「残る作業」の 2・3 は解消）。
+- 報告書の更新は `1fe919f`。`2c279d2` 以降、ローカル D1 には確認用のテストユーザーとページが入っている（ローカルのみ、本番とは無関係）。
 
 ## 残る作業
 
