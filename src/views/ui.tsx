@@ -5,9 +5,25 @@ import type { AppEnv } from "../env";
 
 export type Toast = { type: "success" | "error"; message: string };
 
+// Old toast icons: CircleCheck for success, CircleX for error (Lucide shapes, inline SVG, currentColor).
+const ToastIcon = ({ type }: { type: Toast["type"] }) => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="toast-icon">
+    <circle cx="12" cy="12" r="10" />
+    {type === "success" ? (
+      <path d="m9 12 2 2 4-4" />
+    ) : (
+      <>
+        <path d="m15 9-6 6" />
+        <path d="m9 9 6 6" />
+      </>
+    )}
+  </svg>
+);
+
 export const ToastView = ({ toast }: { toast: Toast | null }) =>
   toast ? (
     <div class={`toast toast-${toast.type}`} role={toast.type === "error" ? "alert" : "status"}>
+      <ToastIcon type={toast.type} />
       {toast.message}
     </div>
   ) : null;
