@@ -23,7 +23,8 @@ Stack: Hono 5 + `hono/jsx` (SSR) + htmx 4.0.2, plain CSS (no build step), Cloudf
 
 ## Rules
 
-- Local only for now: never run `wrangler deploy`, and never use `--remote` with D1 commands. Always pass `--local` explicitly.
+- Local by default: the top-level config in `wrangler.jsonc` is local-only. Always pass `--local` to local D1 commands. Production is `env.production` (workers.dev, D1 `atodeyomu-rebuild`, R2 `atodeyomu-rebuild-images`): every remote command must pass `--env production`, e.g. `npx wrangler deploy --env production`, `npx wrangler d1 migrations apply atodeyomu-rebuild --env production --remote`. Deploy and remote changes only when the user asks for them. Never touch the pre-existing Cloudflare resources (`reading-list-*`, and the other Workers).
+- Secrets for production: `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` via `wrangler secret put --env production`. `DEV_LOGIN` must never be set in production.
 - Schema changes: edit `src/db/schema.ts` → `npm run db:generate` → review the generated SQL → `npm run db:migrate:local`. Never edit or rename an already-applied migration; add a new one. Don't use `drizzle-kit migrate` / `push`.
 - Secrets for local dev go in `.dev.vars` (gitignored). Never commit them. Keys: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (`http://localhost:3000`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, optional `DEV_LOGIN=1`.
 - i18n: `src/i18n.ts` (`detectLocale`, `t(key, locale, vars)`; keys are the English text, as in the old `strings.ts`). The locale is on `c.var.locale`. Every user-facing string goes through `t()`.

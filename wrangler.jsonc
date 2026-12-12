@@ -1,6 +1,6 @@
-// Local-only Wrangler config for the ato de yomu rebuild.
-// No routes / custom domains / production settings on purpose: this is not
-// meant to be deployed yet. Always pass --local to D1 commands.
+// Wrangler config for the ato de yomu rebuild.
+// Top level: local development only (always pass --local to D1 commands).
+// env.production: the workers.dev deployment (always pass --env production).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "atodeyomu-rebuild-local",
@@ -30,7 +30,36 @@
       "binding": "IMAGES",
       "bucket_name": "atodeyomu-rebuild-local-images"
     }
-  ]
+  ],
+  // Remote deployment on workers.dev. The top level above stays local-only (wrangler dev --local,
+  // D1 "atodeyomu-local"); every remote command must pass --env production.
+  // Bindings and vars are not inherited by environments, so they are all listed here.
+  // DEV_LOGIN is deliberately absent (vars and secrets): /dev/login must be a 404 in production.
+  // Secrets (wrangler secret put --env production): BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET.
+  "env": {
+    "production": {
+      "name": "atodeyomu-rebuild",
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": {
+        "BETTER_AUTH_URL": "https://atodeyomu-rebuild.morishin.workers.dev"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "atodeyomu-rebuild",
+          "database_id": "859fe853-96b3-44b9-9d77-dba15e066955",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "IMAGES",
+          "bucket_name": "atodeyomu-rebuild-images"
+        }
+      ]
+    }
+  }
   // Optional vars (not set here): IMAGES_PUBLIC_BASE_URL (R2 custom domain for pictures),
   // CF_WEB_ANALYTICS_TOKEN (Cloudflare Web Analytics site token). See src/env.ts.
 }
