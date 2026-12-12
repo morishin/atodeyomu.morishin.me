@@ -649,3 +649,28 @@
 30. 固定する Drizzle のバージョンでの `drizzle-kit generate` の出力形式（フォルダ構成）と、`migrations_pattern` での `wrangler d1 migrations` との整合。生成だけなら D1 の認証情報が不要か（論点3）
 31. Park UI が `hono/jsx` では使えないこと（【私見】。Park UI の公式の対応範囲は未確認。このリポジトリの生成物が `@ark-ui/react` に依存することは【事実】）。決定 14 で使わないため、結論には影響しない（論点12）
 32. 現行の画面がダークモードに対応しているか（新実装は `prefers-color-scheme` で対応する。論点12）
+
+---
+
+## 実施結果（2026-12-13）
+
+上の記述は計画時点のまま残す。実際に決まったこと・起きたことを書く。
+
+### 決まったこと
+
+- ドメインは `atodeyomu.morishin.me` のまま。新しい名前への移行はしない。
+- セッションは移さない。既存ユーザーは Google で再ログインする（決定5のとおり）。
+- サービス名: 日本語 UI は「あとで読む」に統一した。英語表記は「ato de yomu」のまま。英語表記を「Tsundoku」にする改名は保留（ドメイン `tsundoku.ing` は未購入）。
+- Google OAuth は本番用のクライアントを新しく用意し、開発用（`atodeyomu-dev`）とは分けた。
+
+### 実際の結果
+
+- 本番: `https://atodeyomu.morishin.me`（Worker `atodeyomu-rebuild`、`--env production`、Custom Domain）。DNS は Cloudflare（ゾーン `morishin.me`）。旧 Vercel の CNAME は削除済み。旧アプリは本番では動いていない。
+- データ: 旧 Supabase（`atodeyomu`）から本番 D1（`atodeyomu-rebuild`）へ移行済み。件数は user 38、account 38、page 401。Session は移していない。
+- OAuth: 本番のクライアントの ID とシークレットを `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`（`wrangler secret put --env production`）で設定。redirect URI は `https://atodeyomu.morishin.me/api/auth/callback/google`。
+
+### 未決・残り
+
+- `rebuild/cloudflare` はまだ `main` にマージしていない（ユーザーの判断待ち）。
+- 旧 Vercel プロジェクトの削除（ユーザーの判断）。
+- 英語表記の名前（上記の保留）。

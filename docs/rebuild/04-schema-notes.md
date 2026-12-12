@@ -2,7 +2,7 @@
 
 - 作成日: 2026-12-12
 - 正は `src/db/schema.ts`。SQL は `migrations/0000_init.sql`（`drizzle-kit generate` で生成）。
-- 認証テーブルは Better Auth 1.7.30 のコアスキーマ（`@better-auth/core` の `get-tables.ts`）と、同じ版の Drizzle 生成器が SQLite 用に出す列の型（`auth` パッケージの `api.mjs`）に合わせた。Better Auth 自体はまだ入れていない（P2）。
+- 認証テーブルは Better Auth 1.7.30 のコアスキーマ（`@better-auth/core` の `get-tables.ts`）と、同じ版の Drizzle 生成器が SQLite 用に出す列の型（`auth` パッケージの `api.mjs`）に合わせた。Better Auth は P2 で導入済み（下の「P2 で Better Auth に渡した設定」）。
 - 版: drizzle-orm 0.45.4 / drizzle-kit 0.31.11 / wrangler 4.173.1。
 
 ## 共通の方針

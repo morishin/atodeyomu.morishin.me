@@ -2,7 +2,7 @@
 
 ## 結果
 
-- 本番 URL: https://atodeyomu-rebuild.morishin.workers.dev （新規 Worker `atodeyomu-rebuild`）
+- 本番 URL: https://atodeyomu.morishin.me （Worker `atodeyomu-rebuild`、Custom Domain。2026-12-13 に切替。workers.dev の URL も残る）
 - 新規リソース: D1 `atodeyomu-rebuild`、R2 `atodeyomu-rebuild-images`
 - 既存の Workers、D1、R2、Vercel、Supabase、DNS、Google Cloud の設定には触っていません。
 - 作業時間: 約 2 時間 14 分（04:16〜06:20、10:01〜10:11 JST。06:20〜10:01 は離席していたため除外）
@@ -58,7 +58,32 @@
 - `wrangler.jsonc` の `env.production` と CLAUDE.md の本番手順は、コミット `2c279d2` で反映済み（下の「残る作業」の 2・3 は解消）。
 - 報告書の更新は `1fe919f`。`2c279d2` 以降、ローカル D1 には確認用のテストユーザーとページが入っている（ローカルのみ、本番とは無関係）。
 
-## 残る作業
+## 2026-12-13 の作業（UI 調整から本番切替まで）
+
+- UI の差分修正: 一覧ページを旧アプリに合わせた（サイズ、余白、タブの下線、ポップオーバーのメニュー、プロフィールのダイアログ。`fdda053`）。ランディングの文字組と見出しのアイコンも合わせた（`95c46e7`）。
+- Lucide: 旧アプリが使っていた lucide-static 0.427.0 を SVG スプライト（`public/icons/lucide-0.427.0.svg`、`src/views/icons.tsx`）で使う。一覧のヘッダー、RSS ダイアログ、スピナー、狭い画面の調整も同時に行った（`232e334`）。
+- タブの htmx 化: 未読・既読タブを htmx の差し替え（`hx-get` / `hx-push-url`）にし、下線をビュートランジションで動かす（Chrome でも下線が動くようにした。`a4c15d4`）。
+- 名前の日本語統一: 日本語 UI の表記を「あとで読む」にした（`48a5046`）。英語表記は「ato de yomu」のまま。「Tsundoku」への改名は保留（ドメイン `tsundoku.ing` は未購入）。
+- データ移行: 旧 Supabase から本番 D1 へ。user 38、account 38、page 401。Session は移していない（再ログイン）。
+- DNS 切替: 旧 Vercel の CNAME を削除し、Custom Domain `atodeyomu.morishin.me` を Worker に設定した（`2d22eb5`）。旧アプリは本番では動いていない。
+- OAuth の修正: 本番用の Google クライアントを新規に用意し、シークレットで設定。開発用（`atodeyomu-dev`）とは別。redirect URI は `https://atodeyomu.morishin.me/api/auth/callback/google`。
+- テスト: public-urls のテストの private バッジの確認を直した（`46fe56e`）。
+- 本番の最新の deploy は Version `a0497dfd-1a3e-45c0-9c13-007459ca332c`（その後はテストのみ変更）。
+- 作業時間: この日の分は記録していない（上の時間は 2026-12-12 までの分）。
+
+### 残る作業（2026-12-13 時点）
+
+- `rebuild/cloudflare` を `main` にマージするか（ユーザーの判断待ち）。
+- 旧 Vercel プロジェクトの削除（ユーザーの判断）。
+- 移行用の作業ファイル（scratchpad の `migration` と `d1dry`）の削除（権限でできなかった。ユーザーが手元で消す）。
+- トークン API と pageinfo のテスト（旧アプリを 3000 番で動かす必要があり、未実行）。
+- 英語表記の名前の決定。
+- アクセス解析（`CF_WEB_ANALYTICS_TOKEN`）は任意。
+- 画像の配置先と古い画像の削除方針。
+- ランディングの Feature カードのアイコン（未対応）。
+- メニューの閉じるアニメーション（未実装。JS なしでは難しい）。
+
+## 残る作業（2026-12-12 時点の記録）
 
 1. **Google ログインのリダイレクト URI を追加（あなたの作業）**
    Google Cloud Console の OAuth クライアントに次を追加してください。

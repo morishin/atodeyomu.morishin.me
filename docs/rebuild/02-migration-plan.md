@@ -566,3 +566,16 @@ UNION ALL SELECT 'VerificationToken', count(*) FROM "VerificationToken";
 | U-35 | Workers Free の CPU 制限の猶予（計測では約 1.9 秒で `exceededCpu`。公式は 10 ms）が将来変わるか。Paid にする判断基準 | 運用後（Workers のログで `exceededCpu` を監視する）。設計は 10 ms を前提にする |
 
 **未確認として残した項目の数: 32**（U-01〜U-35 のうち、解消した U-30・U-31・U-32 を除く）。
+
+---
+
+## 実施結果（2026-12-13）
+
+上の計画は書き換えず、実際の結果をここに記す。
+
+- 実施日: 2026-12-13。
+- データ移行: 旧 Supabase（Postgres、プロジェクト `atodeyomu`）から本番 D1（`atodeyomu-rebuild`）へ。件数は user 38、account 38、page 401。Session と VerificationToken は移していない（既存ユーザーは Google で再ログイン）。
+- DNS 切替: ゾーン `morishin.me` は Cloudflare。旧 Vercel の CNAME を削除し、Worker `atodeyomu-rebuild`（`--env production`）の Custom Domain として `atodeyomu.morishin.me` を設定した（`wrangler.jsonc` の `routes` に `custom_domain: true`）。Cloudflare が DNS レコードと証明書を作る。旧アプリは本番では動いていない。
+- OAuth: 本番用の Google クライアントを新規に用意し、シークレットで設定。redirect URI は `https://atodeyomu.morishin.me/api/auth/callback/google`。開発用クライアントとは別。
+- 本番の最新の deploy は Version `a0497dfd-1a3e-45c0-9c13-007459ca332c`（その後はテストだけを変更）。
+- 残り: 旧 Vercel プロジェクトの削除（ユーザーの判断）。移行用の作業ファイル（scratchpad の `migration` と `d1dry`）の削除（ユーザーが手元で行う）。トークン API と pageinfo のテストの再実行は未実施。
