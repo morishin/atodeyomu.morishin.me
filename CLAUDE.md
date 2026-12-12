@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This branch (`rebuild/cloudflare`) is the Cloudflare rebuild of "ato de yomu" (あとで読む, read-later service). It is live in production at https://atodeyomu.morishin.me (Worker `atodeyomu-rebuild`, `--env production`, Custom Domain; DNS is in Cloudflare). The old Next.js app (Vercel + Supabase) is on the `main` branch and no longer serves production; this branch is not merged into `main` yet. Service name: the Japanese UI says "あとで読む", the English name stays "ato de yomu". Plans and decisions are in `docs/rebuild/` (00 inventory, 01 decisions, 02 migration plan, 03 roadmap, 04 schema notes) — read them before making structural changes.
+This branch (`rebuild/cloudflare`) is the Cloudflare rebuild of "ato de yomu" (あとで読む, read-later service). It is live in production at https://atodeyomu.morishin.me (Worker `atodeyomu-rebuild`, `--env production`, Custom Domain; DNS is in Cloudflare). The old Next.js app (Vercel + Supabase) is on the `main` branch and no longer serves production; this branch is not merged into `main` yet. Service name: the Japanese UI says "あとで読む", the English name stays "ato de yomu". The planning docs (`docs/rebuild/`) were deleted; the history stays in git.
 
 Stack: Hono 5 + `hono/jsx` (SSR) + htmx 4.0.2, plain CSS (no build step), Cloudflare D1 + Drizzle ORM, R2 (pictures), Wrangler, Better Auth 1.7.30 (Google only). Icons are Lucide as an SVG sprite (`public/icons/lucide-0.427.0.svg`, components in `src/views/icons.tsx`).
 

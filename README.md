@@ -7,7 +7,7 @@ Save web pages to read later, track your reading history, and share your lists, 
 - app: https://atodeyomu.morishin.me
 - blog post: https://blog.morishin.me/posts/2024/09/24/atodeyomu
 
-This branch (`rebuild/cloudflare`) is the Cloudflare rebuild. The old Next.js app (Vercel + Supabase) remains on the `main` branch and is no longer served in production. Plans, decisions and the work report are in `docs/rebuild/`.
+This branch (`rebuild/cloudflare`) is the Cloudflare rebuild. The old Next.js app (Vercel + Supabase) remains on the `main` branch and is no longer served in production. The planning docs and work report were removed; the history stays in git.
 
 ## Stack
 

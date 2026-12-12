@@ -75,7 +75,7 @@ api.post("/pages", async (c) => {
 });
 
 // Token API for external clients (iOS Shortcuts, Alfred, Chrome extension, cURL). Same contract as
-// the old route (docs/rebuild/00-inventory.md ch. 5; recorded against the old app in test/token-api):
+// the old route (recorded against the old app in test/token-api):
 // 1. User by exact name; missing -> 404 with an empty body and no Content-Type (old: notFound()
 //    thrown from a route handler).
 // 2. Token: the first "Bearer " substring is removed, the rest is compared as a plain string. So the
