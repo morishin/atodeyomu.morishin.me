@@ -390,12 +390,6 @@ const strings = {
   "This name is not available.": {
     ja: "このユーザー名は使えません。",
   },
-  "Added {{date}}": {
-    ja: "追加 {{date}}",
-  },
-  "Read {{date}}": {
-    ja: "既読 {{date}}",
-  },
 } satisfies Record<string, { ja?: string }>;
 
 export type StringKey = keyof typeof strings;

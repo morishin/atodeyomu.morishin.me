@@ -42,7 +42,7 @@
 }
 .page-host { display: flex; align-items: center; gap: var(--space-1); }
 .host-favicon { width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0; }
-.page-dates { display: flex; flex-wrap: wrap; column-gap: var(--space-2); font-size: 0.75rem; color: var(--color-fg-muted); }
+.page-dates { font-size: 0.75rem; color: var(--color-fg-muted); }
 .page-description { color: var(--color-fg-muted); }
 .page-actions { display: flex; gap: 10px; flex-shrink: 0; }
 

@@ -146,11 +146,8 @@ const PageItem = ({
               {host}
             </span>
           ) : null}
-          <span class="page-dates">
-            <span>{t("Added {{date}}", locale, { date: formatDate(page.createdAt, locale) })}</span>
-            {page.readAt ? <span>{t("Read {{date}}", locale, { date: formatDate(page.readAt, locale) })}</span> : null}
-          </span>
           {page.description ? <span class="page-description">{page.description}</span> : null}
+          <span class="page-dates">{formatDate(page.readAt ?? page.createdAt, locale)}</span>
         </span>
       </a>
       {isMine ? (
