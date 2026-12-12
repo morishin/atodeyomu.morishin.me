@@ -2,16 +2,20 @@ import { useRequestContext } from "hono/jsx-renderer";
 import { jsxRenderer } from "hono/jsx-renderer";
 
 import type { AppEnv } from "../env";
-import { htmlLang, t } from "../i18n";
+import { htmlLang } from "../i18n";
 import type { HeadMeta } from "./meta";
 
 // Bump when public/styles/app.css changes so browsers don't keep a stale copy.
-const CSS_VERSION = "12";
+const CSS_VERSION = "17";
 const HTMX_SRC = "/vendor/htmx-4.0.2.min.js";
 
 // Old RegisterWorker (rendered from the root layout on every page): register /sw.js (scope "/").
 // The only inline script of the app; public/sw.js itself does nothing (no cache, no offline).
 const REGISTER_SW = `if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");`;
+
+// Progressive enhancement, no page depends on it: the copy buttons (CopyButton in src/views/ui.tsx) copy
+// the read-only field they name, and a menu closes after one of its items is chosen (old Ark UI Menu).
+const COPY_SCRIPT = `document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var b=t.closest("[data-copy]");if(b){var i=document.getElementById(b.getAttribute("data-copy"));if(i&&navigator.clipboard){navigator.clipboard.writeText(i.value).then(function(){b.setAttribute("data-copied","");setTimeout(function(){b.removeAttribute("data-copied")},1500)})}return}var m=t.closest(".menu-list a, .menu-list button");if(m){var d=m.closest("details[open]");if(d)d.removeAttribute("open")}});`;
 
 declare module "hono" {
   interface ContextRenderer {
@@ -71,19 +75,17 @@ export const renderer = jsxRenderer(({ children, meta, jsonLd }) => {
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="stylesheet" href={`/styles/app.css?v=${CSS_VERSION}`} />
+        {/* htmx swaps run inside document.startViewTransition (old list refresh did the same). */}
+        <meta name="htmx-config" content='{"transitions":true}' />
         <script src={HTMX_SRC} defer></script>
         {(jsonLd ?? []).map((data) => (
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(data) }}></script>
         ))}
       </head>
       <body>
-        <header class="site-header">
-          <a class="site-title" href="/">
-            {t("ato de yomu", locale)}
-          </a>
-        </header>
         <main class="container">{children}</main>
         <script dangerouslySetInnerHTML={{ __html: REGISTER_SW }}></script>
+        <script dangerouslySetInnerHTML={{ __html: COPY_SCRIPT }}></script>
         {/* Cloudflare Web Analytics (decision 9; old: Vercel Analytics + Speed Insights). Only when the
             site token is configured (CF_WEB_ANALYTICS_TOKEN, see src/env.ts). */}
         {c.env?.CF_WEB_ANALYTICS_TOKEN ? (

@@ -1,7 +1,7 @@
 /* Inputs and simple forms (top, welcome, dev login). Park "md" input: 2.5rem high, 1rem text,
  * focus = accent border + 1px accent ring. Layer: components (after button.css). */
 
-.form-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.form-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .input {
   flex: 1;
   min-width: 12em;
@@ -21,8 +21,11 @@
 .input:focus { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
 .input:disabled { opacity: 0.4; cursor: not-allowed; }
 .form-row .button, .card form > .button { padding: var(--space-2) var(--space-4); font-size: 1rem; }
-.name-field { display: flex; flex: 1; align-items: center; gap: var(--space-1); min-width: 16em; }
-.name-prefix { color: var(--color-fg-muted); white-space: nowrap; }
+/* The prefix ("host/") wraps instead of pushing the input out of a narrow screen / dialog. */
+.name-field { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--space-1); width: 100%; min-width: 0; }
+.name-prefix { min-width: 0; color: var(--color-fg-muted); overflow-wrap: anywhere; }
+.form-row .name-field { flex: 1 1 16em; }
+.name-field > .input { flex: 1 1 10em; min-width: 0; }
 
 .field { display: flex; flex-direction: column; gap: var(--space-1); font-size: 0.875rem; }
 .field .input { font-size: 0.75rem; }

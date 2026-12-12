@@ -23,8 +23,13 @@ a {
 .muted { color: var(--color-fg-muted); }
 .error-text { color: var(--color-danger-text); }
 
+/* Lucide icons (src/views/icons.tsx): sized by the text, colored by currentColor. */
+.icon { width: 1em; height: 1em; flex-shrink: 0; }
+
 /* Stop movement, keep state changes. (The toast fade is an opacity change and stays; it must not be shortened to 0.01ms or the toast would vanish at once.) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; }
+  .popover-menu[open] > .popover { animation: none !important; }
+  .button.htmx-request::after, form.htmx-request .button::after { animation-duration: 1.5s !important; }
   .dialog, .dialog::backdrop { transform: none !important; transition: none !important; }
 }

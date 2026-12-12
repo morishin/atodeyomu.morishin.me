@@ -4,6 +4,7 @@
 // /api/auth/signin page).
 import type { Locale } from "./i18n";
 import { t } from "./i18n";
+import { ArrowRightIcon } from "./views/icons";
 
 const SITE_URL = "https://atodeyomu.morishin.me";
 
@@ -71,7 +72,8 @@ export const landingJsonLd = (locale: Locale): unknown[] => [
 const GetStarted = ({ locale }: { locale: Locale }) => (
   <form method="post" action="/login">
     <button type="submit" class="button button-primary button-large">
-      {t("Get Started", locale)} →
+      {t("Get Started", locale)}
+      <ArrowRightIcon />
     </button>
   </form>
 );

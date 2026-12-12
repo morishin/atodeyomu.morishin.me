@@ -5,21 +5,21 @@
  * a browser caches each @import separately, so a bump has to reach them too.
  */
 
-@import url("./tokens.css?v=12") layer(tokens);
-@import url("./base.css?v=12") layer(base);
-@import url("./layout.css?v=12") layer(layout);
+@import url("./tokens.css?v=17") layer(tokens);
+@import url("./base.css?v=17") layer(base);
+@import url("./layout.css?v=17") layer(layout);
 
-@import url("./components/button.css?v=12") layer(components);
-@import url("./components/input.css?v=12") layer(components);
-@import url("./components/dialog.css?v=12") layer(components);
-@import url("./components/toast.css?v=12") layer(components);
-@import url("./components/card.css?v=12") layer(components);
-@import url("./components/avatar.css?v=12") layer(components);
-@import url("./components/tabs.css?v=12") layer(components);
-@import url("./components/badge.css?v=12") layer(components);
-@import url("./components/popover.css?v=12") layer(components);
-@import url("./components/list-item.css?v=12") layer(components);
+@import url("./components/button.css?v=17") layer(components);
+@import url("./components/input.css?v=17") layer(components);
+@import url("./components/dialog.css?v=17") layer(components);
+@import url("./components/toast.css?v=17") layer(components);
+@import url("./components/card.css?v=17") layer(components);
+@import url("./components/avatar.css?v=17") layer(components);
+@import url("./components/tabs.css?v=17") layer(components);
+@import url("./components/badge.css?v=17") layer(components);
+@import url("./components/popover.css?v=17") layer(components);
+@import url("./components/list-item.css?v=17") layer(components);
 
-@import url("./pages/landing.css?v=12") layer(pages);
-@import url("./pages/user.css?v=12") layer(pages);
-@import url("./pages/welcome.css?v=12") layer(pages);
+@import url("./pages/landing.css?v=17") layer(pages);
+@import url("./pages/user.css?v=17") layer(pages);
+@import url("./pages/welcome.css?v=17") layer(pages);

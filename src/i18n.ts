@@ -89,6 +89,9 @@ const strings = {
   "Add to unread": {
     ja: "未読に追加",
   },
+  Copy: {
+    ja: "コピー",
+  },
   Add: {
     ja: "追加",
   },

@@ -21,38 +21,14 @@ import type { ImageError } from "./images";
 import type { Locale } from "./i18n";
 import { t } from "./i18n";
 import { rotatePersonalAccessToken, saveUserName, setUserImage, setUserPrivate } from "./users";
-import { Partial, ToastView, isHtmx, toastOnly } from "./views/ui";
+import { GlobeIcon, LockIcon, RefreshCcwIcon } from "./views/icons";
+import { CopyButton, Dialog, Partial, ToastView, isHtmx, toastOnly } from "./views/ui";
 
 export const account = new Hono<AppEnv>();
 
 account.use("/:userName/settings/*", csrf());
 
 // ---------- views ----------
-
-const Dialog = ({
-  id,
-  title,
-  description,
-  wide,
-  children,
-}: {
-  id: string;
-  title: string;
-  description?: string;
-  wide?: boolean;
-  children?: unknown;
-}) => (
-  <div id={id} popover="auto" class={wide ? "dialog dialog-wide" : "dialog"} role="dialog" aria-labelledby={`${id}-title`}>
-    <button type="button" class="button button-ghost dialog-close" popovertarget={id} popovertargetaction="hide" aria-label="Close Dialog">
-      ✕
-    </button>
-    <h2 id={`${id}-title`} class="dialog-title">
-      {title}
-    </h2>
-    {description ? <p class="dialog-description">{description}</p> : null}
-    {children}
-  </div>
-);
 
 // Old ChangeVisibilityDialog: the trigger is the Private / Public badge next to the name (owner only).
 export const VisibilityControl = ({ userName, isPrivate, locale }: { userName: string; isPrivate: boolean; locale: Locale }) => {
@@ -61,7 +37,7 @@ export const VisibilityControl = ({ userName, isPrivate, locale }: { userName: s
   return (
     <>
       <button type="button" class={isPrivate ? "badge badge-button badge-solid" : "badge badge-button"} popovertarget="visibility-dialog">
-        {isPrivate ? "🔒 " : "🌐 "}
+        {isPrivate ? <LockIcon class="badge-icon" /> : <GlobeIcon class="badge-icon" />}
         {t(isPrivate ? "Private" : "Public", locale)}
       </button>
       <Dialog id="visibility-dialog" title={t("Change visibility", locale)} description={t("This page is currently {{visibility}}.", locale, { visibility: current })}>
@@ -144,6 +120,7 @@ const TokenBlock = ({ userName, token, locale }: { userName: string; token: stri
     </label>
     <span class="token-row">
       <input id="api-token-input" class="input code-input" type="text" readonly value={token} />
+      <CopyButton target="api-token-input" label={t("Copy", locale)} />
       <form
         method="post"
         action={`/${userName}/settings/token`}
@@ -152,8 +129,8 @@ const TokenBlock = ({ userName, token, locale }: { userName: string; token: stri
         hx-swap="outerHTML"
         hx-confirm={t("Are you sure you want to rotate the access token? This will invalidate the current access token.", locale)}
       >
-        <button type="submit" class="button button-outline button-danger" aria-label="Rotate Access Token" title="Rotate Access Token">
-          ⟳
+        <button type="submit" class="button button-outline button-danger button-icon" aria-label="Rotate Access Token" title="Rotate Access Token">
+          <RefreshCcwIcon />
         </button>
       </form>
     </span>
@@ -192,7 +169,6 @@ const DownloadLink = ({ href, icon, iconWidth, iconHeight, locale }: { href: str
 );
 
 // Old ApiUsageDialog: the token (rotate with a confirm), a cURL example and the client guides.
-// The old copy buttons (Ark UI Clipboard) are not reproduced: the fields are read-only and selectable.
 export const ApiUsageDialog = ({ userName, token, origin, locale }: { userName: string; token: string; origin: string; locale: Locale }) => (
   <Dialog id="api-dialog" title={t("API Usage", locale)} description={t("You can also add pages to the list via API.", locale)} wide>
     <TokenBlock userName={userName} token={token} locale={locale} />

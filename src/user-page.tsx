@@ -45,7 +45,23 @@ import type { PageRow } from "./pages/repository";
 import { INVALID_NAME_CHAR } from "./reserved-names";
 import { findPersonalAccessToken } from "./users";
 import { userPageMeta } from "./views/meta";
-import { Partial, ToastView, isHtmx, toastOnly } from "./views/ui";
+import {
+  CheckCheckIcon,
+  CheckIcon,
+  ChevronsLeftRightEllipsisIcon,
+  EllipsisIcon,
+  GlobeIcon,
+  HomeIcon,
+  LinkIcon,
+  LogInIcon,
+  LogOutIcon,
+  PlusIcon,
+  RssIcon,
+  SettingsIcon,
+  UndoIcon,
+  XIcon,
+} from "./views/icons";
+import { CopyButton, Dialog, Partial, ToastView, isHtmx, toastOnly } from "./views/ui";
 import type { Toast } from "./views/ui";
 
 export const userPage = new Hono<AppEnv>();
@@ -75,13 +91,6 @@ const faviconOf = (url: string): string | null => {
     return null;
   }
 };
-
-const LinkIcon = () => (
-  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-  </svg>
-);
 
 // CSS url("...") value for an inline style (hono/jsx escapes the attribute itself).
 const cssUrl = (url: string) => `url("${url.replace(/["\\\n\r]/g, (ch) => encodeURIComponent(ch))}")`;
@@ -144,7 +153,7 @@ const PageItem = ({
           <form method="post" action={`${base}/read`} hx-post={`${base}/read`} hx-target="closest li" hx-swap="delete">
             <input type="hidden" name="read" value={isRead ? "0" : "1"} />
             <button type="submit" class="button button-subtle" title={t(isRead ? "Mark as unread" : "Mark as read", locale)}>
-              {isRead ? "↩" : "✓"}
+              {isRead ? <UndoIcon /> : <CheckIcon />}
               <span class="label-wide"> {t(isRead ? "Mark as unread" : "Mark as read", locale)}</span>
             </button>
           </form>
@@ -156,8 +165,8 @@ const PageItem = ({
             hx-swap="delete"
             hx-confirm={`${t("Are you sure to delete this page?", locale)}\n"${page.title}"`}
           >
-            <button type="submit" class="button button-ghost" title="Delete" aria-label="Delete">
-              ✕
+            <button type="submit" class="button button-ghost button-icon" title="Delete" aria-label="Delete">
+              <XIcon />
             </button>
           </form>
         </span>
@@ -165,7 +174,8 @@ const PageItem = ({
         <span class="page-actions">
           <form method="post" action={`${base}/copy`} hx-post={`${base}/copy`} hx-disable="find button">
             <button type="submit" class="button button-subtle" title={t("Add to your unread", locale)}>
-              +<span class="label-wide"> {t("Add to your unread", locale)}</span>
+              <PlusIcon />
+              <span class="label-wide"> {t("Add to your unread", locale)}</span>
               <span class="label-narrow"> {t("Add", locale)}</span>
             </button>
           </form>
@@ -207,7 +217,8 @@ const Tabs = ({
         hx-confirm={t("Are you sure you want to mark all as read?", locale)}
       >
         <button type="submit" class="button button-subtle">
-          ✓✓ {t("Mark all as read", locale)}
+          <CheckCheckIcon class="icon-success" />
+          {t("Mark all as read", locale)}
         </button>
       </form>
     ) : null}
@@ -262,7 +273,8 @@ const AddForm = ({ userName, isRead, value, locale }: { userName: string; isRead
     <input type="hidden" name="tab" value={isRead ? "read" : "unread"} />
     <input type="url" name="url" placeholder="https://..." required value={value ?? ""} aria-label="URL" />
     <button type="submit" class="button button-primary">
-      + <span class="label-wide">{t("Add to unread", locale)}</span>
+      <PlusIcon />
+      <span class="label-wide">{t("Add to unread", locale)}</span>
       <span class="label-narrow">{t("Add", locale)}</span>
     </button>
   </form>
@@ -333,26 +345,29 @@ const renderRegion = async (
   return { counts, pages, toast };
 };
 
-// RSS URLs shown in the header (old RssDialog: the current origin + /{userName}/rss).
-const RssMenu = ({ origin, userName, locale }: { origin: string; userName: string; locale: Locale }) => {
+// RSS (old RssDialog): an icon button in the header (public lists only) opens a modal dialog with the
+// unread and read feed URLs, each with a copy button. The URLs use the current origin (old: location).
+const FeedField = ({ id, label, value, locale }: { id: string; label: string; value: string; locale: Locale }) => (
+  <div class="copy-field">
+    <label class="dialog-label" for={id}>
+      {label}
+    </label>
+    <span class="token-row">
+      <input id={id} class="input code-input" type="text" readonly value={value} />
+      <CopyButton target={id} label={t("Copy", locale)} />
+    </span>
+  </div>
+);
+
+const RssDialog = ({ origin, userName, locale }: { origin: string; userName: string; locale: Locale }) => {
   const feed = `${origin}/${userName}/rss`;
   return (
-    <details class="popover-menu">
-      <summary class="button button-ghost" aria-label="RSS" title="RSS">
-        RSS
-      </summary>
-      <div class="popover card">
-        <p>{t("You can subscribe to the list as RSS feed.", locale)}</p>
-        <label class="field">
-          <span>{t("Unread", locale)}</span>
-          <input class="input" type="text" readonly value={feed} />
-        </label>
-        <label class="field">
-          <span>{t("Read", locale)}</span>
-          <input class="input" type="text" readonly value={`${feed}?read=1`} />
-        </label>
+    <Dialog id="rss-dialog" title="RSS" description={t("You can subscribe to the list as RSS feed.", locale)}>
+      <div class="dialog-section">
+        <FeedField id="rss-unread" label={t("Unread", locale)} value={feed} locale={locale} />
+        <FeedField id="rss-read" label={t("Read", locale)} value={`${feed}?read=1`} locale={locale} />
       </div>
-    </details>
+    </Dialog>
   );
 };
 
@@ -387,48 +402,59 @@ const renderPage = async (
           <Avatar image={image} name={userName} selfAvatar={isMine} />
           <h1>{userName}</h1>
         </a>
-        {isMine ? <VisibilityControl userName={userName} isPrivate={isPrivate} locale={locale} /> : null}
-        {isPrivate ? null : <RssMenu origin={origin} userName={userName} locale={locale} />}
-        <details class="popover-menu user-menu">
-          <summary class="button button-ghost" aria-label="Menu" title="Menu">
-            …
-          </summary>
-          <div class="popover card menu-list">
-            {me ? (
-              <>
-                {isMine ? null : (
+        <div class="user-header-end">
+          {isMine ? <VisibilityControl userName={userName} isPrivate={isPrivate} locale={locale} /> : null}
+          {isPrivate ? null : (
+            <button type="button" class="button button-ghost button-icon" popovertarget="rss-dialog" aria-label="RSS" title="RSS">
+              <RssIcon />
+            </button>
+          )}
+          <details class="popover-menu user-menu">
+            <summary class="button button-ghost button-icon" aria-label="Menu" title="Menu">
+              <EllipsisIcon />
+            </summary>
+            <div class="popover card menu-list">
+              {me ? (
+                <>
+                  {isMine ? null : (
+                    <a class="button button-ghost" href="/">
+                      <Avatar image={me.image ?? null} name={me.name} selfAvatar />
+                      {t("Home", locale)}
+                    </a>
+                  )}
+                  <button type="button" class="button button-ghost" popovertarget="profile-dialog">
+                    <SettingsIcon />
+                    {t("Edit Profile", locale)}
+                  </button>
+                  <button type="button" class="button button-ghost" popovertarget="api-dialog">
+                    <ChevronsLeftRightEllipsisIcon />
+                    {t("API Usage", locale)}
+                  </button>
+                  <hr />
+                  <form method="post" action="/logout">
+                    <button type="submit" class="button button-ghost">
+                      <LogOutIcon />
+                      {t("Logout", locale)}
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <>
                   <a class="button button-ghost" href="/">
-                    <Avatar image={me.image ?? null} name={me.name} selfAvatar />
+                    <HomeIcon />
                     {t("Home", locale)}
                   </a>
-                )}
-                <button type="button" class="button button-ghost" popovertarget="profile-dialog">
-                  ⚙ {t("Edit Profile", locale)}
-                </button>
-                <button type="button" class="button button-ghost" popovertarget="api-dialog">
-                  {"</>"} {t("API Usage", locale)}
-                </button>
-                <hr />
-                <form method="post" action="/logout">
-                  <button type="submit" class="button button-ghost">
-                    ⇥ {t("Logout", locale)}
-                  </button>
-                </form>
-              </>
-            ) : (
-              <>
-                <a class="button button-ghost" href="/">
-                  ⌂ {t("Home", locale)}
-                </a>
-                <form method="post" action="/login">
-                  <button type="submit" class="button button-ghost">
-                    ⇤ {t("Login", locale)}
-                  </button>
-                </form>
-              </>
-            )}
-          </div>
-        </details>
+                  <form method="post" action="/login">
+                    <button type="submit" class="button button-ghost">
+                      <LogInIcon />
+                      {t("Login", locale)}
+                    </button>
+                  </form>
+                </>
+              )}
+            </div>
+          </details>
+        </div>
       </header>
       <ListRegion
         userName={userName}
@@ -443,6 +469,7 @@ const renderPage = async (
       <div id="toast" class="toast-area">
         <ToastView toast={toast} />
       </div>
+      {isPrivate ? null : <RssDialog origin={origin} userName={userName} locale={locale} />}
       {me ? (
         <>
           <ProfileDialog name={me.name} image={me.image ?? null} host={new URL(c.req.url).host} locale={locale} />

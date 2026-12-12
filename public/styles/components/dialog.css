@@ -68,3 +68,4 @@ textarea.code-input { resize: vertical; }
 .step-body { margin-top: var(--space-1); }
 .step-image { max-width: 100%; height: auto; border-radius: var(--radius-sm); }
 .download-link { text-decoration: none; padding: var(--space-2) var(--space-3); }
+.copy-field { display: flex; flex-direction: column; gap: var(--space-1); width: 100%; }

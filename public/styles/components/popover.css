@@ -1,4 +1,4 @@
-/* <details> used as a small popover (RSS URLs, header menu) and the menu list inside it.
+/* <details> used as a small popover (header menu) and the menu list inside it.
  * Layer: components. */
 
 .popover-menu { position: relative; }
@@ -16,6 +16,14 @@
   box-shadow: var(--shadow-lg);
 }
 .popover-menu .popover p { margin: 0; }
+
+/* Park menu open motion: fadeIn 250ms ease-out (opacity + 4px slide down). A <details> has no close hook
+ * without JS, so there is no close animation (the old fadeOut 200ms); it closes at once. */
+.popover-menu[open] > .popover { animation: menu-fade-in 250ms ease-out; }
+@keyframes menu-fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
 
 .menu-list .button { width: 100%; justify-content: flex-start; padding: var(--space-2) var(--space-3); font-weight: 400; text-decoration: none; }
 .menu-list form { display: block; }

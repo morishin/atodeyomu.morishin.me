@@ -18,6 +18,7 @@ import * as schema from "./db/schema";
 import type { AppEnv } from "./env";
 import { t } from "./i18n";
 import { deleteUser, saveUserName } from "./users";
+import { ArrowRightIcon } from "./views/icons";
 import { noindexMeta } from "./views/meta";
 
 export const welcome = new Hono<AppEnv>();
@@ -59,7 +60,8 @@ const render = (c: Context<AppEnv>, currentName: string, errorMessage?: string) 
           />
         </label>
         <button type="submit" class="button button-primary">
-          {t("Get Started", locale)} →
+          {t("Get Started", locale)}
+          <ArrowRightIcon />
         </button>
       </form>
       {errorMessage ? (

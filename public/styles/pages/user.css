@@ -7,8 +7,7 @@
 .user-identity h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .user-header-end { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; }
 
-.user-menu { margin-left: auto; }
-.user-menu > summary { font-size: 1rem; }
+.user-header-end { flex: none; }
 .user-menu .popover { left: auto; right: 0; width: max-content; min-width: 12rem; gap: 0; padding: var(--space-1); }
 
 .add-form { display: flex; gap: var(--space-2); }
@@ -26,4 +25,5 @@
   outline: 0;
 }
 .add-form input[type="url"]:focus { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
-.add-form.htmx-request button { opacity: 0.6; }
+/* The Add button looks disabled while the URL field is empty (the field keeps `required`). */
+.add-form:has(input:placeholder-shown) > .button-primary { background: var(--color-bg-disabled); color: var(--color-fg-disabled); pointer-events: none; }
