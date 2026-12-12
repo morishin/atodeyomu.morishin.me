@@ -5,21 +5,25 @@
  * a browser caches each @import separately, so a bump has to reach them too.
  */
 
-@import url("./tokens.css?v=18") layer(tokens);
-@import url("./base.css?v=18") layer(base);
-@import url("./layout.css?v=18") layer(layout);
+@import url("./tokens.css?v=19") layer(tokens);
+@import url("./base.css?v=19") layer(base);
+@import url("./layout.css?v=19") layer(layout);
 
-@import url("./components/button.css?v=18") layer(components);
-@import url("./components/input.css?v=18") layer(components);
-@import url("./components/dialog.css?v=18") layer(components);
-@import url("./components/toast.css?v=18") layer(components);
-@import url("./components/card.css?v=18") layer(components);
-@import url("./components/avatar.css?v=18") layer(components);
-@import url("./components/tabs.css?v=18") layer(components);
-@import url("./components/badge.css?v=18") layer(components);
-@import url("./components/popover.css?v=18") layer(components);
-@import url("./components/list-item.css?v=18") layer(components);
+@import url("./components/button.css?v=19") layer(components);
+@import url("./components/input.css?v=19") layer(components);
+@import url("./components/dialog.css?v=19") layer(components);
+@import url("./components/toast.css?v=19") layer(components);
+@import url("./components/card.css?v=19") layer(components);
+@import url("./components/avatar.css?v=19") layer(components);
+@import url("./components/tabs.css?v=19") layer(components);
+@import url("./components/badge.css?v=19") layer(components);
+@import url("./components/popover.css?v=19") layer(components);
+@import url("./components/list-item.css?v=19") layer(components);
 
-@import url("./pages/landing.css?v=18") layer(pages);
-@import url("./pages/user.css?v=18") layer(pages);
-@import url("./pages/welcome.css?v=18") layer(pages);
+@import url("./pages/landing.css?v=19") layer(pages);
+@import url("./pages/user.css?v=19") layer(pages);
+@import url("./pages/welcome.css?v=19") layer(pages);
+
+/* Page navigations get a cross-document view transition (Chrome / Safari; others just navigate): the tab
+ * underline (view-transition-name in components/tabs.css) slides between tabs. */
+@view-transition { navigation: auto; }

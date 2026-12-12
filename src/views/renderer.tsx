@@ -6,7 +6,7 @@ import { htmlLang } from "../i18n";
 import type { HeadMeta } from "./meta";
 
 // Bump when public/styles/app.css changes so browsers don't keep a stale copy.
-const CSS_VERSION = "18";
+const CSS_VERSION = "19";
 const HTMX_SRC = "/vendor/htmx-4.0.2.min.js";
 
 // Old RegisterWorker (rendered from the root layout on every page): register /sw.js (scope "/").
@@ -14,8 +14,13 @@ const HTMX_SRC = "/vendor/htmx-4.0.2.min.js";
 const REGISTER_SW = `if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");`;
 
 // Progressive enhancement, no page depends on it: the copy buttons (CopyButton in src/views/ui.tsx) copy
-// the read-only field they name, and a menu closes after one of its items is chosen (old Ark UI Menu).
-const COPY_SCRIPT = `document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var b=t.closest("[data-copy]");if(b){var i=document.getElementById(b.getAttribute("data-copy"));if(i&&navigator.clipboard){navigator.clipboard.writeText(i.value).then(function(){b.setAttribute("data-copied","");setTimeout(function(){b.removeAttribute("data-copied")},1500)})}return}var m=t.closest(".menu-list a, .menu-list button");if(m){var d=m.closest("details[open]");if(d)d.removeAttribute("open")}});`;
+// the read-only field they name, and the "..." menu popover is closed explicitly when one of its items is chosen (an item that opens a dialog would otherwise leave it stacked under the dialog; outside click and Esc are the popover's own).
+const COPY_SCRIPT = `document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var b=t.closest("[data-copy]");if(b){var i=document.getElementById(b.getAttribute("data-copy"));if(i&&navigator.clipboard){navigator.clipboard.writeText(i.value).then(function(){b.setAttribute("data-copied","");setTimeout(function(){b.removeAttribute("data-copied")},1500)})}return}var m=t.closest(".menu-list a, .menu-list button");if(m){var d=m.closest("[popover]");if(d&&d.hidePopover)d.hidePopover()}});`;
+
+// Edit Profile dialog: a Save button (data-save) is disabled until the field of its form (data-initial) differs
+// from its initial value (a file input's initial value is empty); a picked picture shows in the dialog
+// at once (#profile-preview over #profile-avatar) and its name replaces the "no file" text.
+const PROFILE_SCRIPT = `(function(){var url;function sync(f){var i=f.querySelector("[data-initial]"),b=f.querySelector("[data-save]");if(i&&b)b.disabled=i.value===i.getAttribute("data-initial")}document.querySelectorAll("form").forEach(function(f){if(f.querySelector("[data-initial]")){sync(f);f.addEventListener("input",function(){sync(f)});f.addEventListener("change",function(){sync(f)})}});document.addEventListener("change",function(e){var i=e.target;if(!i.matches||!i.matches("input[data-preview]"))return;var f=i.files&&i.files[0],a=document.getElementById("profile-avatar"),p=document.getElementById("profile-preview"),n=i.parentNode.querySelector(".file-name");if(n)n.textContent=f?f.name:n.getAttribute("data-empty");if(url)URL.revokeObjectURL(url);url=f?URL.createObjectURL(f):null;if(p&&a){if(f)p.src=url;p.style.display=f?"":"none";a.style.display=f?"none":""}})})();`;
 
 declare module "hono" {
   interface ContextRenderer {
@@ -86,6 +91,7 @@ export const renderer = jsxRenderer(({ children, meta, jsonLd }) => {
         <main class="container">{children}</main>
         <script dangerouslySetInnerHTML={{ __html: REGISTER_SW }}></script>
         <script dangerouslySetInnerHTML={{ __html: COPY_SCRIPT }}></script>
+        <script dangerouslySetInnerHTML={{ __html: PROFILE_SCRIPT }}></script>
         {/* Cloudflare Web Analytics (decision 9; old: Vercel Analytics + Speed Insights). Only when the
             site token is configured (CF_WEB_ANALYTICS_TOKEN, see src/env.ts). */}
         {c.env?.CF_WEB_ANALYTICS_TOKEN ? (

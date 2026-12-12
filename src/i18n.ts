@@ -384,6 +384,9 @@ const strings = {
       ja: "Google ログインでアカウントを作成すれば、数秒でページを保存しはじめられます。",
     },
   // ---- rebuild: new keys ----
+  "No file selected": {
+    ja: "選択されていません",
+  },
   "This name is not available.": {
     ja: "このユーザー名は使えません。",
   },

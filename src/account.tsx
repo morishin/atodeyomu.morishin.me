@@ -55,14 +55,20 @@ export const VisibilityControl = ({ userName, isPrivate, locale }: { userName: s
   );
 };
 
-export const ProfileAvatar = ({ image, name }: { image: string | null; name: string }) =>
-  image ? (
-    <img id="profile-avatar" class="avatar avatar-large" src={image} alt="" width="120" height="120" />
-  ) : (
-    <span id="profile-avatar" class="avatar avatar-large avatar-fallback" aria-hidden="true">
-      {name.slice(0, 1).toUpperCase()}
-    </span>
-  );
+// The wrapper (display: contents) is what an upload replaces. #profile-preview shows the picked file before
+// it is saved (PROFILE_SCRIPT in src/views/renderer.tsx hides #profile-avatar while it is shown).
+export const ProfileAvatar = ({ image, name }: { image: string | null; name: string }) => (
+  <span id="profile-avatar-wrap" class="avatar-wrap">
+    {image ? (
+      <img id="profile-avatar" class="avatar avatar-large" src={image} alt="" width="120" height="120" />
+    ) : (
+      <span id="profile-avatar" class="avatar avatar-large avatar-fallback" aria-hidden="true">
+        {name.slice(0, 1).toUpperCase()}
+      </span>
+    )}
+    <img id="profile-preview" class="avatar avatar-large" style="display: none" alt="" width="120" height="120" />
+  </span>
+);
 
 // Old ProfileSettingsDialog: username (with a confirm) and picture.
 export const ProfileDialog = ({ name, image, host, locale }: { name: string; image: string | null; host: string; locale: Locale }) => (
@@ -79,10 +85,10 @@ export const ProfileDialog = ({ name, image, host, locale }: { name: string; ima
       </label>
       <span class="name-field name-field-boxed">
         <span class="name-prefix">{host}/</span>
-        <input id="profile-name" class="input" type="text" name="name" value={name} placeholder="your_name" autocomplete="off" required />
+        <input id="profile-name" class="input" type="text" name="name" value={name} data-initial={name} placeholder="your_name" autocomplete="off" required />
       </span>
       <div>
-        <button type="submit" class="button button-subtle button-danger">
+        <button type="submit" class="button button-subtle button-danger" data-save>
           {t("Save Username", locale)}
         </button>
       </div>
@@ -99,9 +105,14 @@ export const ProfileDialog = ({ name, image, host, locale }: { name: string; ima
         {t("Picture", locale)}
       </label>
       <ProfileAvatar image={image} name={name} />
-      <input id="profile-image" type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp" required />
+      <span class="file-field">
+        <input id="profile-image" class="file-input" type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp" data-initial="" data-preview required />
+        <span class="file-name muted" data-empty={t("No file selected", locale)}>
+          {t("No file selected", locale)}
+        </span>
+      </span>
       <div>
-        <button type="submit" class="button button-subtle">
+        <button type="submit" class="button button-subtle" data-save>
           {t("Save Picture", locale)}
         </button>
       </div>
@@ -319,7 +330,7 @@ account.post("/:userName/settings/picture", async (c) => {
   c.header("HX-Reswap", "none");
   return c.html(
     <>
-      <Partial target="#profile-avatar" swap="outerHTML">
+      <Partial target="#profile-avatar-wrap" swap="outerHTML">
         <ProfileAvatar image={result.url} name={self.user.name} />
       </Partial>
       <Partial target=".self-avatar" swap="outerHTML">

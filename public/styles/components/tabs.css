@@ -1,20 +1,41 @@
-/* Park "line" tabs: semibold labels, 2px accent indicator on the bottom edge. Layer: components. */
+/* Park "line" tabs: semibold labels, a 2px accent indicator on the bottom edge over a 1px line, 2.5rem high.
+ * The indicator is a pseudo element with a view-transition-name: switching tabs is a page navigation, and the
+ * cross-document view transition (@view-transition in app.css) slides it to the new tab. Layer: components. */
 
-.tabs { display: flex; gap: var(--space-4); border-bottom: 1px solid var(--color-border); align-items: center; }
+.tabs { display: flex; gap: var(--space-4); border-bottom: 1px solid var(--color-border); align-items: flex-start; }
 .tabs .tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0 var(--space-0-5) var(--space-2-5);
+  height: 2.5rem;
+  padding: 0 var(--space-3) var(--space-2-5);
   margin-bottom: -1px;
-  border-bottom: 2px solid transparent;
   color: var(--color-fg-muted);
+  font-size: var(--font-size-sm);
   font-weight: 600;
   text-decoration: none;
-  transition-property: color, border-color;
+  transition-property: color;
   transition-duration: var(--duration-normal);
   transition-timing-function: var(--ease-default);
 }
+@media (min-width: 641px) { .tabs .tab { font-size: var(--font-size-md); } }
 .tabs .tab:hover { color: var(--color-fg-muted); }
-.tabs .tab[aria-current="page"] { color: var(--color-fg); border-bottom-color: var(--color-accent); }
+.tabs .tab[aria-current="page"] { color: var(--color-fg); }
+.tabs .tab[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: var(--color-accent);
+  view-transition-name: tab-indicator;
+}
+/* "Mark all as read": 8px above the line (the tab row is 2.5rem, the button 2rem), 16px from the edge on narrow screens */
 .tabs-end { margin-left: auto; }
+@media (max-width: 640px) { .tabs-end { margin-right: var(--space-4); } }
+
+/* Only the indicator moves; the page itself switches at once. */
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+::view-transition-group(tab-indicator) { animation-duration: var(--duration-normal); animation-timing-function: var(--ease-default); }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(tab-indicator) { animation-duration: 0.01ms; } }

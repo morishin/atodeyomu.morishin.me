@@ -141,7 +141,8 @@ const PageItem = ({
           <span class="page-title">{label}</span>
           {host ? (
             <span class="page-host">
-              {favicon ? <span class="host-favicon" style={`background-image: ${cssUrl(favicon)}`}></span> : null}
+              {/* A favicon that fails to load is removed (old: display none), so the host sits flush left. */}
+              {favicon ? <img class="host-favicon" src={favicon} alt="" width="16" height="16" loading="lazy" onerror="this.remove()" /> : null}
               {host}
             </span>
           ) : null}
@@ -152,8 +153,8 @@ const PageItem = ({
         <span class="page-actions">
           <form method="post" action={`${base}/read`} hx-post={`${base}/read`} hx-target="closest li" hx-swap="delete">
             <input type="hidden" name="read" value={isRead ? "0" : "1"} />
-            <button type="submit" class="button button-subtle" title={t(isRead ? "Mark as unread" : "Mark as read", locale)}>
-              {isRead ? <UndoIcon /> : <CheckIcon />}
+            <button type="submit" class="button button-subtle button-xs" title={t(isRead ? "Mark as unread" : "Mark as read", locale)}>
+              {isRead ? <UndoIcon /> : <CheckIcon class="icon-success" />}
               <span class="label-wide"> {t(isRead ? "Mark as unread" : "Mark as read", locale)}</span>
             </button>
           </form>
@@ -165,7 +166,7 @@ const PageItem = ({
             hx-swap="delete"
             hx-confirm={`${t("Are you sure to delete this page?", locale)}\n"${page.title}"`}
           >
-            <button type="submit" class="button button-ghost button-icon" title="Delete" aria-label="Delete">
+            <button type="submit" class="button button-ghost button-xs" title="Delete" aria-label="Delete">
               <XIcon />
             </button>
           </form>
@@ -173,7 +174,7 @@ const PageItem = ({
       ) : canCopy ? (
         <span class="page-actions">
           <form method="post" action={`${base}/copy`} hx-post={`${base}/copy`} hx-disable="find button">
-            <button type="submit" class="button button-subtle" title={t("Add to your unread", locale)}>
+            <button type="submit" class="button button-subtle button-xs" title={t("Add to your unread", locale)}>
               <PlusIcon />
               <span class="label-wide"> {t("Add to your unread", locale)}</span>
               <span class="label-narrow"> {t("Add", locale)}</span>
@@ -216,7 +217,7 @@ const Tabs = ({
         hx-swap="outerHTML"
         hx-confirm={t("Are you sure you want to mark all as read?", locale)}
       >
-        <button type="submit" class="button button-subtle">
+        <button type="submit" class="button button-subtle button-xs">
           <CheckCheckIcon class="icon-success" />
           {t("Mark all as read", locale)}
         </button>
@@ -272,7 +273,7 @@ const AddForm = ({ userName, isRead, value, locale }: { userName: string; isRead
   >
     <input type="hidden" name="tab" value={isRead ? "read" : "unread"} />
     <input type="url" name="url" placeholder="https://..." required value={value ?? ""} aria-label="URL" />
-    <button type="submit" class="button button-primary">
+    <button type="submit" class="button button-primary button-md">
       <PlusIcon />
       <span class="label-wide">{t("Add to unread", locale)}</span>
       <span class="label-narrow">{t("Add", locale)}</span>
@@ -402,18 +403,19 @@ const renderPage = async (
           <Avatar image={image} name={userName} selfAvatar={isMine} />
           <h1>{userName}</h1>
         </a>
-        <div class="user-header-end">
+        <div class="user-header-badges">
           {isMine ? <VisibilityControl userName={userName} isPrivate={isPrivate} locale={locale} /> : null}
           {isPrivate ? null : (
-            <button type="button" class="button button-ghost button-icon" popovertarget="rss-dialog" aria-label="RSS" title="RSS">
+            <button type="button" class="button button-ghost button-xs" popovertarget="rss-dialog" aria-label="RSS" title="RSS">
               <RssIcon />
             </button>
           )}
-          <details class="popover-menu user-menu">
-            <summary class="button button-ghost button-icon" aria-label="Menu" title="Menu">
-              <EllipsisIcon />
-            </summary>
-            <div class="popover card menu-list">
+        </div>
+        {/* The "..." menu is a popover="auto": it closes on an outside click and Esc (no JS). */}
+        <button type="button" class="button button-ghost button-md user-menu-button" popovertarget="user-menu" aria-label="Menu" title="Menu">
+          <EllipsisIcon />
+        </button>
+        <div id="user-menu" popover="auto" class="menu-popover card menu-list">
               {me ? (
                 <>
                   {isMine ? null : (
@@ -453,8 +455,6 @@ const renderPage = async (
                 </>
               )}
             </div>
-          </details>
-        </div>
       </header>
       <ListRegion
         userName={userName}

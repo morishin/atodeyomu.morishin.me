@@ -38,6 +38,12 @@
 .button-outline:disabled { border-color: var(--color-border-disabled); background: transparent; }
 /* Icons inside buttons: Park "sm" 1.25rem. */
 .button .icon { width: 1.25rem; height: 1.25rem; }
+/* Park sizes used by the list page: xs = 2rem high, px 3, 0.75rem text, 1rem icons (an icon-only xs button is 40x32);
+ * md = 2.5rem high, px 4, 0.875rem text, 1.25rem icons. */
+.button-xs { border-width: 0; min-height: 2rem; padding: 0 var(--space-3); font-size: var(--font-size-xs); gap: var(--space-2); }
+.button-xs .icon { width: 1rem; height: 1rem; }
+.button-md { border-width: 0; min-height: 2.5rem; padding: 0 var(--space-4); font-size: var(--font-size-sm); gap: var(--space-2); }
+.button-md .icon { width: 1.25rem; height: 1.25rem; }
 .icon-success { color: var(--color-success-text); }
 
 /* A request in flight (htmx adds .htmx-request to the element that sent it: the <form> for hx-post
