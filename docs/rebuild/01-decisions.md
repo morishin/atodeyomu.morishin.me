@@ -590,6 +590,18 @@
 - 【私見】画面は少なく（論点1）、CSS の量も小さい見込み。案 C（Tailwind）はビルド工程が要り、決定の方針（ビルド工程を持ち込まない）に合わない。
 - ダークモードは `prefers-color-scheme` で、CSS 変数の値を切り替える（ユーザー決定）。
 
+#### 組み方（2026-12-12 に合意）
+
+- **基本はプレーン CSS とブラウザ標準**。ダイアログは `<dialog>`、ポップオーバーは `popover`、フォーカス表示は `:focus-visible`、入場アニメーションは `@starting-style`、ページ遷移は View Transitions（htmx 4 との組み合わせは実装前に確認）。
+- **足りない部品だけ headless な状態機械（Zag.js）を個別に追加する**（コンボボックス、キーボード操作のあるメニュー、矢印キーで移動するタブなど）。全体には入れない。
+- **`@layer` で順序を固定する**: `reset, tokens, base, layout, components, pages, utilities`。
+- **値はトークンに集約する**: 色・余白・角丸・影・時間は CSS 変数。色は oklch、ライトとダークは `light-dark()` で定義する。派生色は `color-mix()`。
+- **状態は疑似クラスと属性で表す**（`:focus-visible`、`:disabled`、`[aria-busy]`、`:user-invalid`）。
+- **レイアウトはコンテナクエリと論理プロパティ**（`margin-inline` など）で、日本語と英語の両方で崩れにくくする。
+- **動きは `transform` と `opacity` だけ**。`prefers-reduced-motion` で止める。
+- **見た目の品質は Park UI の値を移すことで取る**: Panda preset のトークン（色・角丸・余白・影）を `tokens.css` に写し、部品ごとに通常・hover・focus・disabled の状態を揃える。ライブラリ本体は入れない。
+- **ファイル構成**（ビルドなし）: `app.css`（エントリ、`@import` と `@layer` の順序のみ）、`tokens.css`、`base.css`、`layout.css`、`components/*.css`、`pages/*.css`。
+
 ### リスク
 
 - **見た目の差**: Park UI の見た目（ボタン、ダイアログ、タブ、トーストなど）は再現しない限り変わる。【私見】どこまで再現するかは画面の作業（03 の P3 以降）で決める。最低条件は、一覧・追加・既読・削除の操作が分かること（ユーザー決定）。

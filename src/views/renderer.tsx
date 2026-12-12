@@ -6,7 +6,7 @@ import { htmlLang, t } from "../i18n";
 import type { HeadMeta } from "./meta";
 
 // Bump when public/styles/app.css changes so browsers don't keep a stale copy.
-const CSS_VERSION = "7";
+const CSS_VERSION = "9";
 const HTMX_SRC = "/vendor/htmx-4.0.2.min.js";
 
 // Old RegisterWorker (rendered from the root layout on every page): register /sw.js (scope "/").
