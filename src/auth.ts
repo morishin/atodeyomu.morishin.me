@@ -2,13 +2,17 @@
 //
 // The auth instance is created per request because the D1 binding and secrets come from `env`
 // (Workers bindings are only available inside a request). It is cheap to create.
+import { cimd } from "@better-auth/cimd";
+import { mcp } from "@better-auth/mcp";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { jwt } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
 import * as schema from "./db/schema";
 import type { Bindings } from "./env";
+import { fetchClientMetadataResource } from "./mcp/cimd-fetch";
 import { isReservedName } from "./reserved-names";
 
 // 40-char hex, same as the old `randomBytes(20).toString("hex")`.
@@ -39,6 +43,14 @@ export const generateUniqueName = async (db: ReturnType<typeof createDb>, email:
   return `${base}-${shortId()}`;
 };
 
+// OAuth scopes of the remote MCP server (same names as the M1 personal tokens). `offline_access` is
+// only there so clients can get refresh tokens (the library issues one only for that scope); it is not
+// advertised in the protected resource metadata. `openid` is not enabled: this is a plain OAuth server.
+export const MCP_OAUTH_SCOPES = ["read", "write", "offline_access"];
+
+// Protected resource identifier of the MCP endpoint (RFC 8707 / RFC 9728). Token audience.
+export const mcpResource = (env: Pick<Bindings, "BETTER_AUTH_URL">): string => `${env.BETTER_AUTH_URL}/mcp`;
+
 export const createDb = (d1: D1Database) => drizzle(d1, { schema });
 
 export const createAuth = (env: Bindings) => {
@@ -47,6 +59,9 @@ export const createAuth = (env: Bindings) => {
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
     // basePath defaults to /api/auth (callback: /api/auth/callback/google).
+    // The jwt plugin's /token would hand out session JWTs signed with the same key as the OAuth access
+    // tokens, so it is disabled (required by the mcp plugin docs).
+    disabledPaths: ["/token"],
     database: drizzleAdapter(db, { provider: "sqlite", schema }),
     socialProviders: {
       google: {
@@ -72,6 +87,19 @@ export const createAuth = (env: Bindings) => {
         registerCompleted: { type: "boolean", required: false, defaultValue: false, input: false },
       },
     },
+    plugins: [
+      // Signing keys for the OAuth access tokens (/api/auth/jwks). No `set-auth-jwt` header on sessions.
+      jwt({ disableSettingJwtHeader: true }),
+      // OAuth 2.1 authorization server + protected resource for /mcp. This is the OAuth provider:
+      // do not also register oauthProvider(). DCR stays off (not enabled); clients identify with CIMD.
+      mcp({
+        loginPage: "/oauth/login",
+        consentPage: "/oauth/consent",
+        resource: mcpResource(env),
+        scopes: MCP_OAUTH_SCOPES,
+      }),
+      cimd({ fetchClientMetadataResource, metadataProfile: "mcp-2026-07-28" }),
+    ],
     databaseHooks: {
       user: {
         create: {

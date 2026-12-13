@@ -124,6 +124,9 @@ const curlExample = (origin: string, userName: string, token: string) =>
   // Same text as the old dialog (one line: the old template literal used "\" line continuations).
   `curl -X POST ${origin}/api/users/${userName}/pages -H "Content-Type: application/json" -H "Authorization: Bearer ${token}" -d '{"url": "https://example.com" }'`;
 
+const curlExampleRead = (origin: string, userName: string, token: string) =>
+  `curl -X POST ${origin}/api/users/${userName}/pages -H "Content-Type: application/json" -H "Authorization: Bearer ${token}" -d '{"url": "https://example.com", "read": true }'`;
+
 const TokenBlock = ({ userName, token, locale }: { userName: string; token: string; locale: Locale }) => (
   <div id="api-token" class="dialog-section">
     <label class="dialog-label" for="api-token-input">
@@ -149,8 +152,10 @@ const TokenBlock = ({ userName, token, locale }: { userName: string; token: stri
 );
 
 const CurlBlock = ({ origin, userName, token }: { origin: string; userName: string; token: string }) => (
-  <textarea id="api-curl" class="input code-input" readonly rows={5}>
+  <textarea id="api-curl" class="input code-input" readonly rows={9}>
     {curlExample(origin, userName, token)}
+    {"\n\n"}
+    {curlExampleRead(origin, userName, token)}
   </textarea>
 );
 
@@ -184,6 +189,7 @@ export const ApiUsageDialog = ({ userName, token, origin, locale }: { userName: 
   <Dialog id="api-dialog" title={t("API Usage", locale)} description={t("You can also add pages to the list via API.", locale)} wide>
     <TokenBlock userName={userName} token={token} locale={locale} />
     <Section title={t("Add a page via cURL", locale)}>
+      <p class="dialog-description">{t('Add "read": true to the body to add the page as already read (useful for Shortcuts that save pages you have already read).', locale)}</p>
       <CurlBlock origin={origin} userName={userName} token={token} />
     </Section>
     {/* Old: this section title was not translated. */}
@@ -245,6 +251,27 @@ export const ApiUsageDialog = ({ userName, token, origin, locale }: { userName: 
           <Shot src="/execute_alfred.png" width={764} height={172} />
         </Step>
       </ol>
+    </Section>
+    <Section title={t("MCP (AI assistants)", locale)}>
+      <p class="dialog-description">{t("MCP server URL", locale)}</p>
+      <textarea id="mcp-url" class="input code-input" readonly rows={1}>
+        {`${origin}/mcp`}
+      </textarea>
+      <p class="dialog-description">
+        {t("OAuth: an AI client that supports OAuth connects by adding this URL as a custom connector and signing in with Google. No token is needed.", locale)}
+      </p>
+      <p class="dialog-description">
+        {t("Header: for an AI client that does not support OAuth, send the same personal access token as the API in this request header. Rotating the token above also disables the old token for MCP.", locale)}
+      </p>
+      <textarea id="mcp-auth" class="input code-input" readonly rows={1}>
+        {"Authorization: Bearer <your personal access token>"}
+      </textarea>
+      <p class="dialog-description">{t("Tools", locale)}</p>
+      <ul>
+        <li>{t("add_page: add a page (url, read: optional, default unread)", locale)}</li>
+        <li>{t("list_pages: list pages (tab: unread or read, limit, cursor)", locale)}</li>
+        <li>{t("mark_read: mark a page as read or unread (pageId, read)", locale)}</li>
+      </ul>
     </Section>
   </Dialog>
 );
