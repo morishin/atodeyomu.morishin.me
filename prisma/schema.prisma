@@ -71,6 +71,7 @@ model Page {
   title       String
   description String
   image       String?
+  favicon     String?
   readAt      DateTime?
   createdAt   DateTime  @default(now())
 

@@ -44,6 +44,7 @@ export async function requestAddToMyUnread(
       title: page.title,
       description: page.description,
       image: page.image,
+      favicon: page.favicon,
     },
     update: {
       createdAt: new Date().toISOString(),

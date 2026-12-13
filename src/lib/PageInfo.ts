@@ -5,6 +5,7 @@ type PageInfo = {
   title: string | null;
   description: string | null;
   image: string | null;
+  favicon: string | null;
 };
 
 const PageInfo = {
@@ -71,21 +72,39 @@ const PageInfo = {
 
     const absoluteIconImageUrl = (
       baseUrl: string,
-      targetUrl: string | null | undefined
+      targetUrl: string | null | undefined,
     ) => {
       if (!targetUrl) return null;
       return new URL(targetUrl, baseUrl).href;
     };
 
-    const linkIcon = absoluteIconImageUrl(
+    const image = absoluteIconImageUrl(
       finalUrl,
-      happyDOMWindow.document
-        .querySelector('link[rel="icon"]')
-        ?.getAttribute("href")
+      getMetaContent("property", "og:image"),
     );
-    const image =
-      absoluteIconImageUrl(finalUrl, getMetaContent("property", "og:image")) ??
-      linkIcon;
+
+    const iconHref = Array.from(
+      happyDOMWindow.document.querySelectorAll("link"),
+    )
+      .find(
+        (link) =>
+          link.getAttribute("href") &&
+          // Skip inline data URIs; they are not worth storing.
+          !link
+            .getAttribute("href")
+            ?.trim()
+            .toLowerCase()
+            .startsWith("data:") &&
+          (link.getAttribute("rel") ?? "")
+            .toLowerCase()
+            .split(/\s+/)
+            .includes("icon"),
+      )
+      ?.getAttribute("href");
+    // Fall back to the browser default when the page declares no icon link.
+    const favicon =
+      absoluteIconImageUrl(finalUrl, iconHref) ??
+      new URL("/favicon.ico", finalUrl).href;
 
     await happyDOMWindow.happyDOM.close();
 
@@ -94,6 +113,7 @@ const PageInfo = {
       title,
       description,
       image,
+      favicon,
     };
   },
 };

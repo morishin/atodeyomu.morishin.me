@@ -61,6 +61,7 @@ CREATE TABLE "Page" (
     "title" TEXT NOT NULL,
     "description" TEXT NOT NULL,
     "image" TEXT,
+    "favicon" TEXT,
     "readAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 

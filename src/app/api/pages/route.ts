@@ -33,6 +33,7 @@ export async function POST(request: NextRequest) {
       title: true,
       description: true,
       image: true,
+      favicon: true,
       createdAt: true,
     },
     where: {
@@ -47,11 +48,13 @@ export async function POST(request: NextRequest) {
       title: pageInfo.title ?? "",
       description: pageInfo.description ?? "",
       image: pageInfo.image,
+      favicon: pageInfo.favicon,
     },
     update: {
       title: pageInfo.title ?? "",
       description: pageInfo.description ?? "",
       image: pageInfo.image,
+      favicon: pageInfo.favicon,
       createdAt: new Date().toISOString(),
       readAt: null,
     },

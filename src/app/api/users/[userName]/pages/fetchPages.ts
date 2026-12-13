@@ -8,6 +8,7 @@ export type ApiUserPageResponse = {
     title: string;
     description: string;
     image: string | null;
+    favicon: string | null;
     readAt: string | null;
     createdAt: string;
   }[];
@@ -56,6 +57,7 @@ export const fetchPages = async ({
       title: page.title,
       description: page.description,
       image: page.image ?? null,
+      favicon: page.favicon ?? null,
       readAt: page.readAt?.toISOString() ?? null,
       createdAt: page.createdAt.toISOString(),
     })),

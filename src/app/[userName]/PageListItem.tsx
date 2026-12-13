@@ -13,7 +13,9 @@ import { requestAddToMyUnread } from "@/app/[userName]/AddToMyUnreadFormAction";
 import { LocaleContext } from "@/lib/i18n/LocaleProvider";
 import { i18n } from "@/lib/i18n/strings";
 
-const faviconUrlOf = (url: string) => {
+// Legacy rows have no stored favicon, so fall back to the origin's default.
+const faviconUrlOf = (url: string, favicon: string | null) => {
+  if (favicon) return favicon;
   try {
     return `${new URL(url).origin}/favicon.ico`;
   } catch {
@@ -22,8 +24,14 @@ const faviconUrlOf = (url: string) => {
 };
 
 // Fallback order: page image -> origin favicon -> neutral placeholder.
-const Thumbnail = ({ image, url }: { image: string | null; url: string }) => {
-  const faviconUrl = faviconUrlOf(url);
+const Thumbnail = ({
+  image,
+  favicon,
+}: {
+  image: string | null;
+  favicon: string | null;
+}) => {
+  const faviconUrl = favicon;
   const [stage, setStage] = useState<"image" | "favicon" | "placeholder">(
     image ? "image" : faviconUrl ? "favicon" : "placeholder"
   );
@@ -167,7 +175,10 @@ export const PageListItem = ({
           borderColor="lightgray"
           overflow="hidden"
         >
-          <Thumbnail image={page.image} url={page.url} />
+          <Thumbnail
+            image={page.image}
+            favicon={faviconUrlOf(page.url, page.favicon)}
+          />
         </Box>
         <VStack flex="1" alignItems="flex-start" gap="0">
           <Text
@@ -184,7 +195,7 @@ export const PageListItem = ({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               alt=""
-              src={`${new URL(page.url).origin}/favicon.ico`}
+              src={faviconUrlOf(page.url, page.favicon) ?? undefined}
               width={16}
               height={16}
               loading="lazy"
