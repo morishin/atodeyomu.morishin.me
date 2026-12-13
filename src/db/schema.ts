@@ -103,6 +103,7 @@ export const page = sqliteTable(
     title: text("title").notNull(),
     description: text("description").notNull(),
     image: text("image"),
+    favicon: text("favicon"),
     readAt: integer("readAt", { mode: "timestamp_ms" }),
     createdAt: integer("createdAt", { mode: "timestamp_ms" }).default(nowMs).notNull(),
   },

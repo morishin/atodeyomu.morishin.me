@@ -84,9 +84,11 @@ const hostOf = (url: string): string | null => {
   }
 };
 
-const faviconOf = (url: string): string | null => {
+// The stored favicon URL (parsed from the page HTML); legacy rows (null) fall back to {origin}/favicon.ico.
+const faviconOf = (page: PageRow): string | null => {
+  if (page.favicon) return page.favicon;
   try {
-    return `${new URL(url).origin}/favicon.ico`;
+    return `${new URL(page.url).origin}/favicon.ico`;
   } catch {
     return null;
   }
@@ -95,11 +97,11 @@ const faviconOf = (url: string): string | null => {
 // CSS url("...") value for an inline style (hono/jsx escapes the attribute itself).
 const cssUrl = (url: string) => `url("${url.replace(/["\\\n\r]/g, (ch) => encodeURIComponent(ch))}")`;
 
-// Thumbnail fallback without JS: "page image -> {origin}/favicon.ico -> placeholder" (old order).
+// Thumbnail fallback without JS: "page image -> favicon -> placeholder" (old order).
 // The images are CSS background layers over the placeholder: an image that fails to load is simply
 // not painted (an <img> would show the browser's broken-image icon), so the next layer shows through.
 const Thumbnail = ({ page }: { page: PageRow }) => {
-  const favicon = faviconOf(page.url);
+  const favicon = faviconOf(page);
   const layers = [page.image ? `${cssUrl(page.image)} center / cover no-repeat` : null, favicon ? `${cssUrl(favicon)} center / 48px no-repeat` : null]
     .filter((v) => v !== null)
     .join(", ");
@@ -129,7 +131,7 @@ const PageItem = ({
 }) => {
   const isRead = page.readAt !== null;
   const host = hostOf(page.url);
-  const favicon = faviconOf(page.url);
+  const favicon = faviconOf(page);
   // Old UI showed the title as is (empty title -> empty heading). Fall back to the URL here.
   const label = page.title || page.url;
   const base = `/${userName}/pages/${page.id}`;

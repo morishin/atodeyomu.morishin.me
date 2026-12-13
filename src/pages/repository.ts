@@ -97,7 +97,7 @@ export type AddedPage = Pick<PageRow, "id" | "url" | "title" | "description" | "
 
 // Shared add path (web form, POST /api/pages, and POST /api/users/:userName/pages in P5):
 // fetch the page info, then upsert on (userId, final URL). On conflict: title / description / image
-// are overwritten, createdAt = now, readAt = null (a read page goes back to the top of Unread).
+// / favicon are overwritten, createdAt = now, readAt = null (a read page goes back to the top of Unread).
 // Throws PageInfoError when the page cannot be fetched; callers map it to their own response.
 export const addPage = async (db: Db, userId: string, inputUrl: string): Promise<AddedPage> => {
   const info = await fetchPageInfo(inputUrl);
@@ -106,6 +106,7 @@ export const addPage = async (db: Db, userId: string, inputUrl: string): Promise
     title: info.title ?? "",
     description: info.description ?? "",
     image: info.image,
+    favicon: info.favicon,
   };
   const [row] = await db
     .insert(schema.page)
@@ -148,7 +149,7 @@ export const deletePage = async (db: Db, userId: string, pageId: string): Promis
 
 // "Add to your unread" on someone else's list (old requestAddToMyUnread). Like the old action there is
 // no check on whose page it is (decision 12: a private user's page can be copied by id). Upsert on
-// (userId, url): a new row copies title / description / image; an existing row only gets
+// (userId, url): a new row copies title / description / image / favicon; an existing row only gets
 // createdAt = now and readAt = null (title etc. are kept). Returns false when the page id is unknown.
 export const copyPageToUser = async (db: Db, userId: string, pageId: string): Promise<boolean> => {
   const [source] = await db.select().from(schema.page).where(eq(schema.page.id, pageId)).limit(1);
@@ -163,6 +164,7 @@ export const copyPageToUser = async (db: Db, userId: string, pageId: string): Pr
       title: source.title,
       description: source.description,
       image: source.image,
+      favicon: source.favicon,
       readAt: null,
       createdAt: now,
     })

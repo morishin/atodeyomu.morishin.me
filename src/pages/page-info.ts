@@ -24,6 +24,11 @@
 //   both resolved against the final URL. An empty / missing href gives null. data: URLs are kept as
 //   resolved by `new URL()` (e.g. "data:," stays "data:,"). An unparsable URL is a failure (old: throws).
 //
+// - favicon (new, not in the old code): the first <link> anywhere in the document whose rel contains the
+//   token "icon" (case-insensitive token match, so "shortcut icon" counts) and whose href is non-empty
+//   and does not start with "data:", resolved against the final URL. If there is none (or the href
+//   cannot be resolved), `new URL("/favicon.ico", finalUrl).href`. `image` is unaffected by this.
+//
 // Known differences from the old code (test/pageinfo/compare.mjs lists them):
 // - Unquoted attribute values: happy-dom 15 cut them at the first character outside
 //   [A-Za-z0-9-_:.$@?{}/]; HTMLRewriter keeps the whole value as the HTML spec says. example.com's
@@ -41,8 +46,8 @@
 //   attributes, text mode for <title>. Both follow the WHATWG named / numeric character reference rules.
 //
 // CPU (Workers Free, 10 ms): parsing stops as soon as the result can no longer change: after </head>
-// once og:image or a link[rel=icon] has been seen. Only pages without both still need the whole body
-// scanned (link[rel=icon] may be in <body>). No size limit (see decision 7).
+// once the image is decided (og:image or a link[rel=icon] seen) and a favicon link has been found.
+// Pages without them still need the whole body scanned (the links may be in <body>). No size limit (see decision 7).
 import { decodeHTML, decodeHTMLAttribute } from "entities/lib/decode.js";
 
 export type PageInfo = {
@@ -50,6 +55,7 @@ export type PageInfo = {
   title: string | null;
   description: string | null;
   image: string | null;
+  favicon: string;
 };
 
 export class PageInfoError extends Error {
@@ -105,6 +111,7 @@ type Extracted = {
   title: string | null;
   description: string | null;
   image: string | null;
+  favicon: string;
 };
 
 // Parse the (UTF-8 decoded) body. Returns null when the body is empty (old: `if (!html) throw`).
@@ -135,6 +142,7 @@ const extract = async (body: ReadableStream<Uint8Array> | null, finalUrl: string
   let ogDescription: string | null | undefined;
   let ogImage: string | null | undefined;
   let iconHref: string | null | undefined;
+  let faviconHref: string | undefined; // first usable icon link (not data:, non-empty)
 
   const inHead = () => headState === "open";
   const headMeta = (set: (value: string | null) => void, isSet: () => boolean) => ({
@@ -191,14 +199,21 @@ const extract = async (body: ReadableStream<Uint8Array> | null, finalUrl: string
       element(el) {
         if (iconHref === undefined) iconHref = attr(el, "href");
       },
+    })
+    .on('link[rel~="icon" i]', {
+      element(el) {
+        if (faviconHref !== undefined) return;
+        const href = attr(el, "href")?.trim();
+        if (href && !/^data:/i.test(href)) faviconHref = href;
+      },
     });
 
   // HTMLRewriter works on a Response; label the stream as UTF-8 since it already is.
   const transformed = rewriter.transform(new Response(utf8, { headers: { "Content-Type": "text/html; charset=utf-8" } }));
   const reader = transformed.body!.getReader();
   // Nothing after </head> can change the result once the image is decided (og:image wins over the
-  // icon, and only the first link[rel=icon] counts).
-  const settled = () => headState === "closed" && (ogImage != null || iconHref !== undefined);
+  // icon, and only the first link[rel=icon] counts) and the first usable favicon link is known.
+  const settled = () => headState === "closed" && (ogImage != null || iconHref !== undefined) && faviconHref !== undefined;
   for (;;) {
     const { done } = await reader.read();
     if (done) break;
@@ -219,7 +234,14 @@ const extract = async (body: ReadableStream<Uint8Array> | null, finalUrl: string
 
   // Old order: the icon URL is resolved first, so an unparsable icon href fails even with og:image.
   const icon = absolute(iconHref, finalUrl);
+  let favicon: string;
+  try {
+    favicon = new URL(faviconHref ?? "/favicon.ico", finalUrl).href;
+  } catch {
+    favicon = new URL("/favicon.ico", finalUrl).href;
+  }
   return {
+    favicon,
     title: head.titleText ?? head.ogTitle ?? null,
     description: head.metaDescription ?? head.ogDescription ?? null,
     image: absolute(head.ogImage, finalUrl) ?? icon,
