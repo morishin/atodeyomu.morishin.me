@@ -24,15 +24,17 @@ Stack: Hono 5 + `hono/jsx` (SSR) + htmx 4.0.2, plain CSS (no build step), Cloudf
 
 ## Development flow
 
-Environments: production is `env.production` (Worker `atodeyomu-rebuild`, D1 `atodeyomu-rebuild`, R2 `atodeyomu-rebuild-images`). The preview is a Worker Preview of that same Worker with the fixed name `staging`, configured by `env.production.previews` in `wrangler.jsonc` (URL https://staging-atodeyomu-rebuild.morishin.workers.dev, D1 `atodeyomu-preview`, R2 `atodeyomu-preview-images`). Per-PR preview URLs are not used. Both are deployed by Cloudflare Workers Builds connected to this repository.
+Environments: production is `env.production` (Worker `atodeyomu-rebuild`, D1 `atodeyomu-rebuild`, R2 `atodeyomu-rebuild-images`). The preview is a Worker Preview of that same Worker (Worker Previews is enabled, `previews_enabled: true`), configured by `env.production.previews` in `wrangler.jsonc` (vars, D1 `atodeyomu-preview`, R2 `atodeyomu-preview-images`). `env.preview` has been removed. Both are deployed by Cloudflare Workers Builds connected to this repository.
+
+The preview is a single shared one: its deploy command is `npx wrangler preview --env production --name staging`, and the fixed `--name` means every non-`main` branch push overwrites the same Worker Preview `staging` (https://staging-atodeyomu-rebuild.morishin.workers.dev). This differs from the standard `wrangler preview` (no `--name`), which creates one preview per branch name. Per-branch URLs are not used because only one Google OAuth redirect URI is registered.
 
 1. Make changes on a branch (`feat/...`, `fix/...`) and open a PR. Create PRs as Draft.
-2. Pushing the branch makes Workers Builds update the `staging` Preview (Workers Builds' preview build settings, after the switch to Worker Previews; e.g. `npx wrangler preview --env production --name staging`). The URL is https://staging-atodeyomu-rebuild.morishin.workers.dev. Write this URL in the PR description. Google sign-in works there (its redirect URI is registered once for this fixed URL).
+2. Pushing a branch other than `main` makes Workers Builds create or update the Worker Preview `staging` (`npx wrangler preview --env production --name staging`). The URL is https://staging-atodeyomu-rebuild.morishin.workers.dev. Write this URL in the PR description. Google sign-in works there (its redirect URI is registered once for this fixed URL).
 3. The user checks the change on the preview. Once the user says OK, mark the PR as Ready and merge it into `main`. Never merge without the user's OK.
 4. Merging into `main` makes Workers Builds deploy to production (`atodeyomu-rebuild`, `npx wrangler deploy --env production`).
 5. D1 migrations: apply them to the preview D1 first and check them there (`npx wrangler d1 migrations apply atodeyomu-preview --remote -c wrangler.preview-migrations.jsonc`; the `previews` block cannot be targeted by D1 commands). Apply them to production only after the user confirms.
 6. The preview D1 and the production D1 are separate (the preview D1 started as a copy of production data on 2026-12-13). Data created on the preview never affects production.
-7. There is a single fixed preview URL (`staging`): it serves whichever branch was pushed last. If several PRs need checking at the same time, ask the user how to proceed.
+7. Only one branch can be checked at a time: `staging` shows whichever branch was pushed last. If several PRs need checking at the same time, ask the user how to proceed.
 8. Preview secrets (`BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) are managed with `wrangler preview secret` (or the Preview settings in the dashboard), not `wrangler secret put`.
 
 ## Rules
