@@ -1,7 +1,9 @@
 // Wrangler config for the ato de yomu rebuild.
 // Top level: local development only (always pass --local to D1 commands).
 // env.production: the workers.dev deployment (always pass --env production).
-// env.preview: the shared PR preview on workers.dev (always pass --env preview).
+//   env.production.previews: Worker Previews of that Worker (the fixed-name Preview "staging").
+// env.preview: legacy shared PR preview (separate Worker atodeyomu-preview). Kept until the switch to
+//   Worker Previews is done; remove it afterwards.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "atodeyomu-rebuild-local",
@@ -60,8 +62,37 @@
           "binding": "IMAGES",
           "bucket_name": "atodeyomu-rebuild-images"
         }
-      ]
+      ],
+      // Worker Previews (wrangler preview --env production --name staging, or Workers Builds' preview
+      // builds after the switch to Worker Previews). One fixed-name Preview "staging" is used, at
+      // https://staging-atodeyomu-rebuild.morishin.workers.dev (its Google OAuth redirect URI is
+      // registered once). Everything is listed explicitly so a Preview never falls back to the
+      // production bindings above: separate D1 and R2, preview writes never reach production data.
+      // DEV_LOGIN is deliberately absent, as in production.
+      // Secrets (wrangler preview secret): BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET.
+      // D1 migrations for the preview D1: wrangler.preview-migrations.jsonc.
+      "previews": {
+        "vars": {
+          "BETTER_AUTH_URL": "https://staging-atodeyomu-rebuild.morishin.workers.dev"
+        },
+        "d1_databases": [
+          {
+            "binding": "DB",
+            "database_name": "atodeyomu-preview",
+            "database_id": "ce9060fe-e7e5-4295-8f42-20c3caa93d27"
+          }
+        ],
+        "r2_buckets": [
+          {
+            "binding": "IMAGES",
+            "bucket_name": "atodeyomu-preview-images"
+          }
+        ]
+      }
     },
+    // LEGACY: replaced by env.production.previews (Worker Previews). Kept only while Workers Builds
+    // may still run npx wrangler deploy --env preview for non-production branches; remove it once the
+    // dashboard has been switched to Worker Previews.
     // Shared preview for PRs (Workers Builds deploys non-production branches here with
     // npx wrangler deploy --env preview). Separate D1 and R2 from production: preview writes never
     // reach production data. One fixed URL: the last pushed branch wins.

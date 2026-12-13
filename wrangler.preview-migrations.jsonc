@@ -1,0 +1,17 @@
+// Wrangler config used only to apply D1 migrations to the preview D1 (atodeyomu-preview), which the
+// Worker Previews of atodeyomu-rebuild use (wrangler.jsonc: env.production.previews).
+// The "previews" block cannot be targeted by wrangler d1 migrations, so this file declares the same
+// database at the top level:
+//   npx wrangler d1 migrations apply atodeyomu-preview --remote -c wrangler.preview-migrations.jsonc
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "atodeyomu-preview-migrations",
+  "d1_databases": [
+    {
+      "binding": "PREVIEW_DB",
+      "database_name": "atodeyomu-preview",
+      "database_id": "ce9060fe-e7e5-4295-8f42-20c3caa93d27",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
