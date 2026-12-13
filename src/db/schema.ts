@@ -114,3 +114,196 @@ export const page = sqliteTable(
     index("page_userId_readAt_createdAt_idx").on(t.userId, t.readAt, t.createdAt),
   ],
 );
+
+// ---------------------------------------------------------------------------------------------
+// OAuth 2.1 authorization server for the remote MCP server (M2): Better Auth `jwt` + `mcp`
+// (@better-auth/oauth-provider) plugins. Column definitions follow what Better Auth's Drizzle
+// generator emits for SQLite (string[] / json -> `text(..., { mode: "json" })`, dates ->
+// `timestamp_ms`), taken from the plugins' own `schema` (see src/auth.ts). Don't rename columns.
+// ---------------------------------------------------------------------------------------------
+
+// Signing keys of the jwt plugin (published at /api/auth/jwks, verify the OAuth access tokens).
+export const jwks = sqliteTable("jwks", {
+  id: text("id").primaryKey(),
+  publicKey: text("publicKey").notNull(),
+  privateKey: text("privateKey").notNull(),
+  createdAt: integer("createdAt", { mode: "timestamp_ms" }).notNull(),
+  expiresAt: integer("expiresAt", { mode: "timestamp_ms" }),
+  alg: text("alg"),
+  crv: text("crv"),
+});
+
+// OAuth clients. With CIMD the clientId is the client's metadata document URL (created on first use).
+export const oauthClient = sqliteTable(
+  "oauthClient",
+  {
+    id: text("id").primaryKey(),
+    clientId: text("clientId").notNull().unique(),
+    clientSecret: text("clientSecret"),
+    clientDiscoveryId: text("clientDiscoveryId"),
+    disabled: integer("disabled", { mode: "boolean" }).default(false),
+    skipConsent: integer("skipConsent", { mode: "boolean" }),
+    enableEndSession: integer("enableEndSession", { mode: "boolean" }),
+    subjectType: text("subjectType"),
+    scopes: text("scopes", { mode: "json" }),
+    clientCredentialsScopes: text("clientCredentialsScopes", { mode: "json" }).default([]),
+    userId: text("userId").references(() => user.id, { onDelete: "cascade" }),
+    createdAt: integer("createdAt", { mode: "timestamp_ms" }),
+    updatedAt: integer("updatedAt", { mode: "timestamp_ms" }),
+    name: text("name"),
+    uri: text("uri"),
+    icon: text("icon"),
+    contacts: text("contacts", { mode: "json" }),
+    tos: text("tos"),
+    policy: text("policy"),
+    softwareId: text("softwareId"),
+    softwareVersion: text("softwareVersion"),
+    softwareStatement: text("softwareStatement"),
+    redirectUris: text("redirectUris", { mode: "json" }).notNull(),
+    postLogoutRedirectUris: text("postLogoutRedirectUris", { mode: "json" }),
+    backchannelLogoutUri: text("backchannelLogoutUri"),
+    backchannelLogoutSessionRequired: integer("backchannelLogoutSessionRequired", { mode: "boolean" }),
+    tokenEndpointAuthMethod: text("tokenEndpointAuthMethod"),
+    applicationType: text("applicationType"),
+    jwks: text("jwks"),
+    jwksUri: text("jwksUri"),
+    grantTypes: text("grantTypes", { mode: "json" }),
+    responseTypes: text("responseTypes", { mode: "json" }),
+    requirePKCE: integer("requirePKCE", { mode: "boolean" }),
+    dpopBoundAccessTokens: integer("dpopBoundAccessTokens", { mode: "boolean" }).default(false),
+    referenceId: text("referenceId"),
+    metadata: text("metadata", { mode: "json" }),
+  },
+  (t) => [index("oauthClient_userId_idx").on(t.userId)],
+);
+
+// Protected resources (the MCP endpoint is seeded from `mcp({ resource })`).
+export const oauthResource = sqliteTable("oauthResource", {
+  id: text("id").primaryKey(),
+  identifier: text("identifier").notNull().unique(),
+  name: text("name").notNull(),
+  accessTokenTtl: integer("accessTokenTtl"),
+  refreshTokenTtl: integer("refreshTokenTtl"),
+  signingAlgorithm: text("signingAlgorithm"),
+  signingKeyId: text("signingKeyId"),
+  allowedScopes: text("allowedScopes", { mode: "json" }),
+  customClaims: text("customClaims", { mode: "json" }),
+  dpopBoundAccessTokensRequired: integer("dpopBoundAccessTokensRequired", { mode: "boolean" }).default(false),
+  disabled: integer("disabled", { mode: "boolean" }).default(false),
+  createdAt: integer("createdAt", { mode: "timestamp_ms" }),
+  updatedAt: integer("updatedAt", { mode: "timestamp_ms" }),
+  policyVersion: integer("policyVersion").default(1),
+  metadata: text("metadata", { mode: "json" }),
+});
+
+export const oauthClientResource = sqliteTable(
+  "oauthClientResource",
+  {
+    id: text("id").primaryKey(),
+    clientId: text("clientId")
+      .notNull()
+      .references(() => oauthClient.clientId, { onDelete: "cascade" }),
+    resourceId: text("resourceId")
+      .notNull()
+      .references(() => oauthResource.identifier, { onDelete: "cascade" }),
+    metadata: text("metadata", { mode: "json" }),
+    createdAt: integer("createdAt", { mode: "timestamp_ms" }),
+  },
+  (t) => [
+    index("oauthClientResource_clientId_idx").on(t.clientId),
+    index("oauthClientResource_resourceId_idx").on(t.resourceId),
+    uniqueIndex("oauthClientResource_clientId_resourceId_key").on(t.clientId, t.resourceId),
+  ],
+);
+
+export const oauthRefreshToken = sqliteTable(
+  "oauthRefreshToken",
+  {
+    id: text("id").primaryKey(),
+    token: text("token").notNull().unique(),
+    clientId: text("clientId")
+      .notNull()
+      .references(() => oauthClient.clientId, { onDelete: "cascade" }),
+    sessionId: text("sessionId").references(() => session.id, { onDelete: "set null" }),
+    userId: text("userId")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    referenceId: text("referenceId"),
+    authorizationCodeId: text("authorizationCodeId"),
+    resources: text("resources", { mode: "json" }),
+    requestedUserInfoClaims: text("requestedUserInfoClaims", { mode: "json" }),
+    expiresAt: integer("expiresAt", { mode: "timestamp_ms" }),
+    createdAt: integer("createdAt", { mode: "timestamp_ms" }),
+    revoked: integer("revoked", { mode: "timestamp_ms" }),
+    rotatedAt: integer("rotatedAt", { mode: "timestamp_ms" }),
+    rotationReplayResponse: text("rotationReplayResponse"),
+    rotationReplayExpiresAt: integer("rotationReplayExpiresAt", { mode: "timestamp_ms" }),
+    authTime: integer("authTime", { mode: "timestamp_ms" }),
+    confirmation: text("confirmation", { mode: "json" }),
+    scopes: text("scopes", { mode: "json" }).notNull(),
+  },
+  (t) => [
+    index("oauthRefreshToken_clientId_idx").on(t.clientId),
+    index("oauthRefreshToken_sessionId_idx").on(t.sessionId),
+    index("oauthRefreshToken_userId_idx").on(t.userId),
+    index("oauthRefreshToken_authorizationCodeId_idx").on(t.authorizationCodeId),
+  ],
+);
+
+export const oauthAccessToken = sqliteTable(
+  "oauthAccessToken",
+  {
+    id: text("id").primaryKey(),
+    token: text("token").unique(),
+    clientId: text("clientId")
+      .notNull()
+      .references(() => oauthClient.clientId, { onDelete: "cascade" }),
+    sessionId: text("sessionId").references(() => session.id, { onDelete: "set null" }),
+    userId: text("userId").references(() => user.id, { onDelete: "cascade" }),
+    referenceId: text("referenceId"),
+    authorizationCodeId: text("authorizationCodeId"),
+    resources: text("resources", { mode: "json" }),
+    requestedUserInfoClaims: text("requestedUserInfoClaims", { mode: "json" }),
+    refreshId: text("refreshId").references(() => oauthRefreshToken.id, { onDelete: "cascade" }),
+    expiresAt: integer("expiresAt", { mode: "timestamp_ms" }),
+    createdAt: integer("createdAt", { mode: "timestamp_ms" }),
+    revoked: integer("revoked", { mode: "timestamp_ms" }),
+    confirmation: text("confirmation", { mode: "json" }),
+    scopes: text("scopes", { mode: "json" }).notNull(),
+  },
+  (t) => [
+    index("oauthAccessToken_clientId_idx").on(t.clientId),
+    index("oauthAccessToken_sessionId_idx").on(t.sessionId),
+    index("oauthAccessToken_userId_idx").on(t.userId),
+    index("oauthAccessToken_authorizationCodeId_idx").on(t.authorizationCodeId),
+    index("oauthAccessToken_refreshId_idx").on(t.refreshId),
+  ],
+);
+
+export const oauthConsent = sqliteTable(
+  "oauthConsent",
+  {
+    id: text("id").primaryKey(),
+    clientId: text("clientId")
+      .notNull()
+      .references(() => oauthClient.clientId, { onDelete: "cascade" }),
+    userId: text("userId").references(() => user.id, { onDelete: "cascade" }),
+    referenceId: text("referenceId"),
+    resources: text("resources", { mode: "json" }),
+    requestedUserInfoClaims: text("requestedUserInfoClaims", { mode: "json" }),
+    scopes: text("scopes", { mode: "json" }).notNull(),
+    createdAt: integer("createdAt", { mode: "timestamp_ms" }),
+    updatedAt: integer("updatedAt", { mode: "timestamp_ms" }),
+  },
+  (t) => [
+    index("oauthConsent_clientId_idx").on(t.clientId),
+    index("oauthConsent_userId_idx").on(t.userId),
+  ],
+);
+
+// Replay tombstones of client assertions (private_key_jwt). Unused by CIMD public clients, but the
+// plugin's schema declares the table.
+export const oauthClientAssertion = sqliteTable("oauthClientAssertion", {
+  id: text("id").primaryKey(),
+  expiresAt: integer("expiresAt", { mode: "timestamp_ms" }).notNull(),
+});

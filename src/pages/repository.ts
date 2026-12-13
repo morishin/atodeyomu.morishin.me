@@ -99,9 +99,16 @@ export type AddedPage = Pick<PageRow, "id" | "url" | "title" | "description" | "
 // fetch the page info, then upsert on (userId, final URL). On conflict: title / description / image
 // / favicon are overwritten, createdAt = now, readAt = null (a read page goes back to the top of Unread).
 // Throws PageInfoError when the page cannot be fetched; callers map it to their own response.
-export const addPage = async (db: Db, userId: string, inputUrl: string): Promise<AddedPage> => {
+// With options.read = true the page is added as already read (readAt = now) instead of unread.
+export const addPage = async (
+  db: Db,
+  userId: string,
+  inputUrl: string,
+  options?: { read?: boolean },
+): Promise<AddedPage> => {
   const info = await fetchPageInfo(inputUrl);
   const now = new Date();
+  const readAt = options?.read === true ? now : null;
   const values = {
     title: info.title ?? "",
     description: info.description ?? "",
@@ -110,10 +117,10 @@ export const addPage = async (db: Db, userId: string, inputUrl: string): Promise
   };
   const [row] = await db
     .insert(schema.page)
-    .values({ id: createPageId(), userId, url: info.url, ...values, readAt: null, createdAt: now })
+    .values({ id: createPageId(), userId, url: info.url, ...values, readAt, createdAt: now })
     .onConflictDoUpdate({
       target: [schema.page.userId, schema.page.url],
-      set: { ...values, createdAt: now, readAt: null },
+      set: { ...values, createdAt: now, readAt },
     })
     .returning({
       id: schema.page.id,

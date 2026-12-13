@@ -189,6 +189,10 @@ const strings = {
   "Add a page via cURL": {
     ja: "cURLでページを追加",
   },
+  'Add "read": true to the body to add the page as already read (useful for Shortcuts that save pages you have already read).':
+    {
+      ja: "ボディに \"read\": true を加えると、既読としてページを追加できます（すでに読んだページを保存するショートカットなどに便利です）。",
+    },
   "You can add a page from the share sheet by using iOS Shortcuts.": {
     ja: "iOSのショートカットを使ってページを追加することもできます。",
   },
@@ -365,9 +369,9 @@ const strings = {
   "Does it have an API?": {
     ja: "APIはありますか？",
   },
-  "Yes. Each user has a personal access token and can POST to /api/users/<username>/pages to add a page. This powers Shortcuts, Alfred, and the Chrome Extension.":
+  "Yes. Each user has a personal access token and can POST to /api/users/<username>/pages to add a page. This powers Shortcuts, Alfred, and the Chrome Extension. Add \"read\": true to add it as already read.":
     {
-      ja: "はい。各ユーザーには個人用アクセストークンが発行され、/api/users/<ユーザー名>/pages へ POST することでページを追加できます。ショートカットや Alfred、Chrome 拡張機能もこのAPIを使っています。",
+      ja: "はい。各ユーザーには個人用アクセストークンが発行され、/api/users/<ユーザー名>/pages へ POST することでページを追加できます。ショートカットや Alfred、Chrome 拡張機能もこのAPIを使っています。\"read\": true を指定すると、既読として追加できます。",
     },
   "How is it different from Readwise, Pocket, or Instapaper?": {
     ja: "Readwise や Pocket、Instapaperとの違いは？",
@@ -389,6 +393,83 @@ const strings = {
   },
   "This name is not available.": {
     ja: "このユーザー名は使えません。",
+  },
+  // ---- rebuild: MCP usage section of the API dialog (src/account.tsx) ----
+  "MCP (AI assistants)": {
+    ja: "MCP（AI アシスタント）",
+  },
+  "MCP server URL": {
+    ja: "MCP サーバーの URL",
+  },
+  "OAuth: an AI client that supports OAuth connects by adding this URL as a custom connector and signing in with Google. No token is needed.":
+    {
+      ja: "OAuth: OAuth に対応した AI クライアントは、この URL をカスタムコネクタとして追加し、Google でログインすると接続できます。トークンは不要です。",
+    },
+  "Header: for an AI client that does not support OAuth, send the same personal access token as the API in this request header. Rotating the token above also disables the old token for MCP.":
+    {
+      ja: "ヘッダー: OAuth に対応していない AI クライアントは、API と同じパーソナルアクセストークンを、次のリクエストヘッダーで送ります。上のトークンを再生成すると、MCP でも古いトークンは使えなくなります。",
+    },
+  Tools: {
+    ja: "ツール",
+  },
+  "add_page: add a page (url, read: optional, default unread)": {
+    ja: "add_page: ページを追加（url、read は省略可、既定は未読）",
+  },
+  "list_pages: list pages (tab: unread or read, limit, cursor)": {
+    ja: "list_pages: ページ一覧（tab は unread か read、limit、cursor）",
+  },
+  "mark_read: mark a page as read or unread (pageId, read)": {
+    ja: "mark_read: ページを既読・未読にする（pageId、read）",
+  },
+  // ---- rebuild: MCP scopes (shown on the OAuth consent page, src/oauth.tsx) ----
+  "Read (list pages)": {
+    ja: "読み取り（ページ一覧）",
+  },
+  "Write (add pages, mark read)": {
+    ja: "書き込み（ページ追加・既読化）",
+  },
+  // ---- rebuild: OAuth login / consent pages for MCP clients (src/oauth.tsx) ----
+  "Connect an app": {
+    ja: "アプリを接続",
+  },
+  "Sign in with Google to connect an app to your list.": {
+    ja: "Google でログインして、アプリをあなたのリストに接続します。",
+  },
+  "Sign in with Google": {
+    ja: "Google でログイン",
+  },
+  "Allow access?": {
+    ja: "アクセスを許可しますか？",
+  },
+  "{{client}} is requesting access to your list.": {
+    ja: "{{client}} があなたのリストへのアクセスを求めています。",
+  },
+  "This name was provided by the app itself and is not verified.": {
+    ja: "この名前はアプリ自身が申告したもので、確認されていません。",
+  },
+  "App address: {{host}}": {
+    ja: "アプリのアドレス: {{host}}",
+  },
+  "After you choose, you will be sent to {{host}}.": {
+    ja: "選択後、{{host}} に移動します。",
+  },
+  "It will be able to:": {
+    ja: "許可される内容:",
+  },
+  "Stay connected without signing in again": {
+    ja: "再ログインなしで接続を維持",
+  },
+  Allow: {
+    ja: "許可する",
+  },
+  Deny: {
+    ja: "拒否する",
+  },
+  "This authorization request is invalid or has expired. Please start again from the app.": {
+    ja: "この認可リクエストは無効か、期限切れです。アプリからやり直してください。",
+  },
+  "Could not complete the authorization. Please start again from the app.": {
+    ja: "認可を完了できませんでした。アプリからやり直してください。",
   },
 } satisfies Record<string, { ja?: string }>;
 

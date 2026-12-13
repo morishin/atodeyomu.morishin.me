@@ -3,6 +3,8 @@
 // - GET  /api/users/:userName/pages  list (old src/app/api/users/[userName]/pages/route.ts GET)
 // - POST /api/pages                  PWA Web Share Target (old src/app/api/pages/route.ts)
 // - POST /api/users/:userName/pages  token API (old src/app/api/users/[userName]/pages/route.ts POST)
+//     Body `{ "url": string, "read"?: boolean }`. New optional `read`: true adds the page as already
+//     read; missing / false = unread (as before). Any other type for `read` -> 400 with a `null` body.
 // - POST /api/users/:userName/picture profile picture, raw body (old .../picture/route.ts POST)
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -118,9 +120,12 @@ api.post("/users/:userName/pages", async (c) => {
     return fetchFailed(error);
   }
 
+  const read = (body as { read?: unknown }).read;
+  if (read !== undefined && typeof read !== "boolean") return new Response(null, { status: 400 });
+
   let page;
   try {
-    page = await addPage(db, user.id, url as string);
+    page = await addPage(db, user.id, url as string, { read: read === true });
   } catch (error) {
     if (error instanceof PageInfoError) return fetchFailed(error);
     // Old: an upsert error (e.g. a non-string `url` that fetch accepted) was uncaught -> empty 500.

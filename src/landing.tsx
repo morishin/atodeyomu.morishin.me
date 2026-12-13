@@ -39,7 +39,7 @@ const faqs = (locale: Locale) => [
   {
     q: t("Does it have an API?", locale),
     a: t(
-      "Yes. Each user has a personal access token and can POST to /api/users/<username>/pages to add a page. This powers Shortcuts, Alfred, and the Chrome Extension.",
+      "Yes. Each user has a personal access token and can POST to /api/users/<username>/pages to add a page. This powers Shortcuts, Alfred, and the Chrome Extension. Add \"read\": true to add it as already read.",
       locale,
     ),
   },
