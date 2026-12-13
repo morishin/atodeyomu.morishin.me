@@ -2,8 +2,6 @@
 // Top level: local development only (always pass --local to D1 commands).
 // env.production: the workers.dev deployment (always pass --env production).
 //   env.production.previews: Worker Previews of that Worker (the fixed-name Preview "staging").
-// env.preview: legacy shared PR preview (separate Worker atodeyomu-preview). Kept until the switch to
-//   Worker Previews is done; remove it afterwards.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "atodeyomu-rebuild-local",
@@ -89,36 +87,6 @@
           }
         ]
       }
-    },
-    // LEGACY: replaced by env.production.previews (Worker Previews). Kept only while Workers Builds
-    // may still run npx wrangler deploy --env preview for non-production branches; remove it once the
-    // dashboard has been switched to Worker Previews.
-    // Shared preview for PRs (Workers Builds deploys non-production branches here with
-    // npx wrangler deploy --env preview). Separate D1 and R2 from production: preview writes never
-    // reach production data. One fixed URL: the last pushed branch wins.
-    // DEV_LOGIN is deliberately absent, as in production.
-    // Secrets (wrangler secret put --env preview): BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET.
-    "preview": {
-      "name": "atodeyomu-preview",
-      "workers_dev": true,
-      "preview_urls": false,
-      "vars": {
-        "BETTER_AUTH_URL": "https://atodeyomu-preview.morishin.workers.dev"
-      },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "atodeyomu-preview",
-          "database_id": "ce9060fe-e7e5-4295-8f42-20c3caa93d27",
-          "migrations_dir": "migrations"
-        }
-      ],
-      "r2_buckets": [
-        {
-          "binding": "IMAGES",
-          "bucket_name": "atodeyomu-preview-images"
-        }
-      ]
     }
   }
   // Optional vars (not set here): IMAGES_PUBLIC_BASE_URL (R2 custom domain for pictures),

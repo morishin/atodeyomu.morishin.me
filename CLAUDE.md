@@ -24,7 +24,7 @@ Stack: Hono 5 + `hono/jsx` (SSR) + htmx 4.0.2, plain CSS (no build step), Cloudf
 
 ## Development flow
 
-Environments: production is `env.production` (Worker `atodeyomu-rebuild`, D1 `atodeyomu-rebuild`, R2 `atodeyomu-rebuild-images`). The preview is a Worker Preview of that same Worker with the fixed name `staging`, configured by `env.production.previews` in `wrangler.jsonc` (URL https://staging-atodeyomu-rebuild.morishin.workers.dev, D1 `atodeyomu-preview`, R2 `atodeyomu-preview-images`). Per-PR preview URLs are not used. Both are deployed by Cloudflare Workers Builds connected to this repository. `env.preview` (the separate Worker `atodeyomu-preview`) is the legacy preview; it is kept only until the dashboard is switched to Worker Previews, then removed.
+Environments: production is `env.production` (Worker `atodeyomu-rebuild`, D1 `atodeyomu-rebuild`, R2 `atodeyomu-rebuild-images`). The preview is a Worker Preview of that same Worker with the fixed name `staging`, configured by `env.production.previews` in `wrangler.jsonc` (URL https://staging-atodeyomu-rebuild.morishin.workers.dev, D1 `atodeyomu-preview`, R2 `atodeyomu-preview-images`). Per-PR preview URLs are not used. Both are deployed by Cloudflare Workers Builds connected to this repository.
 
 1. Make changes on a branch (`feat/...`, `fix/...`) and open a PR. Create PRs as Draft.
 2. Pushing the branch makes Workers Builds update the `staging` Preview (Workers Builds' preview build settings, after the switch to Worker Previews; e.g. `npx wrangler preview --env production --name staging`). The URL is https://staging-atodeyomu-rebuild.morishin.workers.dev. Write this URL in the PR description. Google sign-in works there (its redirect URI is registered once for this fixed URL).
