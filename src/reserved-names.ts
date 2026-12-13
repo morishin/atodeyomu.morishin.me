@@ -3,7 +3,7 @@
 // How the list is made (compared case-insensitively):
 // 1. The old app's forbiddenNames (src/lib/auth/auth.config.ts on main): "welcome".
 // 2. First path segments this app routes itself: /welcome, /dev, /api, /login, /logout, /en,
-//    /robots.txt, /sitemap.xml, /images (profile pictures), plus "ja" (the other locale, kept free for a /ja URL) and "rss"
+//    /robots.txt, /sitemap.xml, /images (profile pictures), /site (/site/sha), plus "ja" (the other locale, kept free for a /ja URL) and "rss"
 //    (/{name}/rss is the feed; a user called "rss" would make /rss/rss confusing).
 // 3. Static Assets in public/ (served before the Worker): the directories styles/ and vendor/, and
 //    the top-level files other than the dialog screenshots. Every file name has a ".", which the
@@ -25,6 +25,7 @@ const RESERVED = [
   "ja",
   "rss",
   "images",
+  "site",
   "robots.txt",
   "sitemap.xml",
   // public/ directories and files

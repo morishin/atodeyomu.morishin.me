@@ -21,6 +21,9 @@ export type Bindings = {
   GOOGLE_CLIENT_SECRET: string;
   // Local development only: "1" enables /dev/login. Put it in .dev.vars, never in wrangler.jsonc.
   DEV_LOGIN?: string;
+  // Deployed git commit SHA, passed at deploy time with `--var GIT_SHA:$WORKERS_CI_COMMIT_SHA`.
+  // Served by GET /site/sha (revision_plate convention). Unset locally: "dev".
+  GIT_SHA?: string;
 };
 
 export type SessionData = NonNullable<Awaited<ReturnType<Auth["api"]["getSession"]>>>;

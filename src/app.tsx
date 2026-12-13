@@ -94,6 +94,12 @@ app.get("/en", (c) => {
   return c.render(<Landing locale="en" />, { meta: enLandingMeta(), jsonLd: landingJsonLd("en") });
 });
 
+// Deployed commit SHA as plain text (sorah/revision_plate convention).
+app.get("/site/sha", (c) => {
+  c.header("Cache-Control", "no-store");
+  return c.text(c.env.GIT_SHA || "dev");
+});
+
 app.get("/robots.txt", () =>
   new Response(ROBOTS_TXT, {
     headers: { "Content-Type": "text/plain", "Cache-Control": METADATA_ROUTE_CACHE_CONTROL },
